@@ -1,0 +1,400 @@
+.platform {
+  & {
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+    --ink: #19212e;
+    --muted: #647084;
+    --line: #e4e7ed;
+    --accent: #335cf3;
+    color: var(--ink);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  button:focus-visible {
+    outline: 3px solid #5484e8;
+    outline-offset: 3px;
+  }
+  button:disabled {
+    cursor: wait;
+  }
+  & {
+    background: white;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  header,
+  .toolbar {
+    padding: 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  header {
+    height: 68px;
+    gap: 55px;
+  }
+  .brand {
+    font-size: 20px;
+    font-weight: 740;
+    letter-spacing: -0.8px;
+  }
+  .brand img {
+    margin-right: 10px;
+  }
+  .brand span {
+    color: var(--accent);
+    margin-left: 5px;
+  }
+  nav {
+    gap: 25px;
+  }
+  nav button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-weight: 550;
+    border-bottom: 2px solid transparent;
+    padding: 2px 3px 0;
+  }
+  nav button:hover,
+  nav button[aria-pressed='true'] {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+  .local,
+  p {
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .local {
+    font-size: 13px;
+  }
+  .toolbar {
+    height: 95px;
+  }
+  h1 {
+    font-size: 23px;
+    font-weight: 670;
+    letter-spacing: -0.7px;
+  }
+  .toolbar p {
+    font-size: 13px;
+  }
+  .toolbar p span {
+    padding: 0 6px;
+  }
+  .refresh {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #d9dde4;
+    box-shadow: 0 1px 2px #26324b0d;
+    font-weight: 550;
+  }
+  .refresh:hover,
+  .route-link:hover {
+    background: #f5f6fa;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 348px;
+    flex: 1;
+  }
+  .canvas,
+  .endpoints {
+    position: relative;
+    display: flex;
+    background: #f8f9fb;
+    min-height: 550px;
+  }
+  .canvas > .react-flow {
+    color-scheme: light;
+    position: absolute !important;
+    inset: 0;
+  }
+  .service-card {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    padding: 17px 19px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #d5dae2;
+    box-shadow:
+      0 2px 4px #1f344109,
+      0 6px 16px #16243c07;
+  }
+  .service-card[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 0 5px #f6632617,
+      0 5px 15px #59350e0c;
+  }
+  .service-card:hover {
+    border-color: var(--accent);
+  }
+  .service-card strong {
+    font-size: 16px;
+    letter-spacing: -0.35px;
+    font-weight: 630;
+  }
+  .service-card code {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .glyph {
+    display: grid;
+    place-items: center;
+    height: 37px;
+    width: 37px;
+    flex-shrink: 0;
+    border-radius: 10px;
+  }
+  .gateway {
+    background: #fff0e8;
+    color: #e4541e;
+  }
+  .architecture {
+    background: #eaf2ff;
+    color: #2665d6;
+  }
+  .ai {
+    background: #f1edff;
+    color: #7645d5;
+  }
+  .knowledge {
+    background: #e2f7f3;
+    color: #098475;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 520;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .Online {
+    color: #127754;
+  }
+  .Online i {
+    background: #19ae77;
+  }
+  .Unreachable {
+    color: #a14834;
+  }
+  .react-flow .react-flow__handle {
+    background: #fff;
+    border: 2px solid #df7548;
+    width: 10px;
+    height: 10px;
+  }
+  .react-flow .react-flow__controls {
+    margin: 24px;
+    border: 1px solid #dce1e7;
+    box-shadow: 0 2px 6px #16243c08;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .react-flow .react-flow__controls-button {
+    width: 36px;
+    height: 35px;
+    background: white;
+    color: #495364;
+  }
+  .react-flow .react-flow__controls-button:hover {
+    background: #eef0f3;
+  }
+  aside {
+    padding: 28px 26px;
+    border-left: 1px solid var(--line);
+  }
+  .eyebrow {
+    color: var(--muted);
+    font-weight: 650;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 640;
+    letter-spacing: -0.45px;
+  }
+  dl {
+    margin-top: 23px;
+  }
+  dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    font-weight: 520;
+    font-size: 13px;
+  }
+  section {
+    border-top: 1px solid var(--line);
+    padding-top: 21px;
+    margin-top: 20px;
+  }
+  h3 {
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .endpoint {
+    background: #f6f7fa;
+    padding: 9px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .endpoint b {
+    font-size: 10px;
+    color: #107856;
+  }
+  .endpoint code {
+    overflow-wrap: anywhere;
+  }
+  .endpoint button {
+    color: var(--muted);
+  }
+  .endpoint button:hover {
+    color: var(--ink);
+  }
+  .route-link {
+    width: 100%;
+    padding: 8px 5px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .route-link > svg {
+    color: var(--muted);
+  }
+  .route-link .glyph {
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+  }
+  .route-link .glyph svg {
+    width: 16px;
+  }
+  .endpoints {
+    padding: 32px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .endpoints button {
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: white;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    gap: 14px;
+  }
+  .endpoints button[aria-pressed='true'],
+  .endpoints button:hover {
+    border-color: var(--accent);
+  }
+  .endpoints code {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .endpoints .status {
+    margin-left: auto;
+  }
+  @media (max-width: 900px) {
+    main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .canvas,
+    .endpoints {
+      min-height: clamp(330px, 72vw, 540px);
+    }
+    aside {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .local {
+      display: none;
+    }
+    header {
+      justify-content: space-between;
+      gap: 10px;
+    }
+  }
+  @media (max-width: 590px) {
+    header,
+    .toolbar,
+    aside {
+      padding-inline: 18px;
+    }
+    header {
+      height: auto;
+      align-items: start;
+      padding-top: 15px;
+      flex-direction: column;
+    }
+    nav {
+      height: 44px;
+    }
+    h1 {
+      font-size: 19px;
+    }
+    .toolbar {
+      height: 82px;
+    }
+    .toolbar p {
+      font-size: 12px;
+    }
+    .refresh {
+      font-size: 13px;
+      padding: 7px 10px;
+    }
+    .endpoints {
+      padding: 14px;
+    }
+    .endpoints button {
+      padding: 12px 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .endpoints code,
+    .endpoints .status {
+      font-size: 11px;
+    }
+    .endpoints .glyph {
+      display: none;
+    }
+    .react-flow .react-flow__controls {
+      margin: 10px;
+    }
+  }
+}

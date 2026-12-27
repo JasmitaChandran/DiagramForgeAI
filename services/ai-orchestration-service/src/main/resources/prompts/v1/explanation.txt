@@ -1,0 +1,1 @@
+Explain the supplied graph via its existing components, edge directions, protocols and failure paths. Return a summary, flows, supporting identifiers and gaps.

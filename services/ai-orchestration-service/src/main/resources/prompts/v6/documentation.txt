@@ -1,0 +1,1 @@
+Select DEPENDENCIES for dependency review, RESPONSIBILITIES for ownership clarity, or DEPLOYMENT for a capacity or redundancy review. Select one focus. Do not return names, IDs, configurations, benchmarks, endpoint claims or any free-form text.

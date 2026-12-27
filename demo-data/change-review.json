@@ -1,0 +1,684 @@
+{
+  "proposal": {
+    "id": "7804a156-66f4-4261-b8fe-c693b1fb8c91",
+    "plan": {
+      "architectureId": "0a02341c-61b0-4354-b552-2d826c4226c9",
+      "baseVersionId": "d5911740-a55c-487d-bd64-004e062ba0a1",
+      "baseRevision": 0,
+      "requestedChange": "Add Redis caching to Template Service.",
+      "action": "ADD_CACHE",
+      "targetId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+      "peerId": null,
+      "technology": "Redis",
+      "retries": 3,
+      "expectedBenefits": [
+        "Reduces database load and response time for template retrieval by caching frequently accessed templates."
+      ],
+      "potentialRisks": [
+        "Potential inconsistency if cache is not properly invalidated when templates are updated."
+      ],
+      "newAssumptions": [
+        "The Template Service can efficiently store and retrieve template data in Redis with minimal latency."
+      ],
+      "supportingEvidence": [],
+      "retrievalStatus": "NO_MATCH",
+      "warnings": [],
+      "model": "qwen3:4b-instruct",
+      "promptVersion": "v3",
+      "calls": [
+        {
+          "stage": "patch",
+          "attempt": 1,
+          "latencyMs": 2104,
+          "inputTokens": 483,
+          "outputTokens": 64
+        }
+      ]
+    },
+    "operations": [
+      {
+        "id": "36e5e965-2f58-4cee-bf67-eff6a8ed137e",
+        "type": "ADD_NODE",
+        "targetId": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+        "value": {
+          "id": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+          "position": {
+            "x": 800,
+            "y": 115
+          },
+          "dimensions": {
+            "width": 210,
+            "height": 76
+          },
+          "technology": "Redis",
+          "displayName": "Template Service Cache",
+          "componentType": "CACHE",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Cache repeat reads for Template Service"
+          ],
+          "evidenceReferences": []
+        },
+        "explanation": "Add a Redis cache for Template Service",
+        "bundle": "core"
+      },
+      {
+        "id": "9793e082-57ef-4628-bd3e-6ed9faa1ca13",
+        "type": "ADD_EDGE",
+        "targetId": "aa801a58-d951-4a1f-afb3-7840e5979a14",
+        "value": {
+          "id": "aa801a58-d951-4a1f-afb3-7840e5979a14",
+          "protocol": "RESP",
+          "timeoutMs": 300,
+          "criticality": "MEDIUM",
+          "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "targetNodeId": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+          "dependencyType": "OPTIONAL",
+          "failureBehavior": "FALLBACK",
+          "communicationType": "CACHE_ACCESS"
+        },
+        "explanation": "Template Service → Template Service Cache over RESP",
+        "bundle": "core"
+      },
+      {
+        "id": "b2568d75-e7fe-4da3-9b0e-1535ff985fa8",
+        "type": "ADD_DECISION",
+        "targetId": "3e7edb7a-3d34-4c1c-8593-d7489d01f2d9",
+        "value": {
+          "id": "3e7edb7a-3d34-4c1c-8593-d7489d01f2d9",
+          "title": "Cache reads with Redis",
+          "status": "PROPOSED",
+          "nodeIds": [
+            "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+            "dc8c2fc9-8600-4958-8608-1e719fcb47f5"
+          ],
+          "rationale": "Reduces database load and response time for template retrieval by caching frequently accessed templates."
+        },
+        "explanation": "Record the proposed rationale for the complete change",
+        "bundle": "decision"
+      }
+    ]
+  },
+  "before": {
+    "nodes": [
+      {
+        "id": "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+        "displayName": "Web App",
+        "componentType": "CLIENT",
+        "technology": "React",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "displayName": "API Gateway",
+        "componentType": "API_GATEWAY",
+        "technology": "Spring Cloud",
+        "position": {
+          "x": 260,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "displayName": "Template Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "displayName": "User Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 780,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "displayName": "Shared Database",
+        "componentType": "DATABASE",
+        "technology": "PostgreSQL",
+        "position": {
+          "x": 1040,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "displayName": "RabbitMQ",
+        "componentType": "MESSAGE_BROKER",
+        "technology": "RabbitMQ",
+        "position": {
+          "x": 1300,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "b3d05783-fef0-483e-a4c0-58be4af4f68a",
+        "displayName": "Email Worker",
+        "componentType": "WORKER",
+        "technology": "Java",
+        "position": {
+          "x": 1560,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "9bb1049c-a885-48d0-bdde-1758b99ce445",
+        "sourceNodeId": "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+        "targetNodeId": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "ffca48ff-858f-4960-b9dd-b5fa7e3700b3",
+        "sourceNodeId": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "targetNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "13880328-2bb1-4d41-b967-82f46ea92153",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "5f4f9483-6a14-4b56-af3b-7ee76d999707",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "5ed4d7da-5ce1-4b8f-88d8-4b2a299cfba1",
+        "sourceNodeId": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "targetNodeId": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "f89f1e5a-a0a2-4ad1-a6be-5fc9ed84ff97",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "b10fc277-4f2b-4cb8-bb9f-2cb323fa88ae",
+        "sourceNodeId": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "targetNodeId": "b3d05783-fef0-483e-a4c0-58be4af4f68a",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      }
+    ],
+    "groups": [],
+    "canvas": {
+      "viewport": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "layout": "MANUAL"
+    },
+    "decisions": [
+      {
+        "id": "25371f45-002c-4c36-bca8-e6f9000cdf7b",
+        "title": "Shared store",
+        "rationale": "Single source for user templates.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "e880cee4-7dc8-457d-a7e6-ff1301ea7676"
+        ]
+      }
+    ],
+    "proposals": []
+  },
+  "after": {
+    "nodes": [
+      {
+        "id": "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+        "displayName": "Web App",
+        "componentType": "CLIENT",
+        "technology": "React",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "displayName": "API Gateway",
+        "componentType": "API_GATEWAY",
+        "technology": "Spring Cloud",
+        "position": {
+          "x": 260,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "displayName": "Template Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "displayName": "User Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 780,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "displayName": "Shared Database",
+        "componentType": "DATABASE",
+        "technology": "PostgreSQL",
+        "position": {
+          "x": 1040,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "displayName": "RabbitMQ",
+        "componentType": "MESSAGE_BROKER",
+        "technology": "RabbitMQ",
+        "position": {
+          "x": 1300,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "b3d05783-fef0-483e-a4c0-58be4af4f68a",
+        "displayName": "Email Worker",
+        "componentType": "WORKER",
+        "technology": "Java",
+        "position": {
+          "x": 1560,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+        "displayName": "Template Service Cache",
+        "componentType": "CACHE",
+        "technology": "Redis",
+        "position": {
+          "x": 800,
+          "y": 115
+        },
+        "dimensions": {
+          "width": 210,
+          "height": 76
+        },
+        "responsibilities": [
+          "Cache repeat reads for Template Service"
+        ],
+        "configuration": {
+          "technologyBasis": "AI_RECOMMENDATION"
+        },
+        "evidenceReferences": []
+      }
+    ],
+    "edges": [
+      {
+        "id": "9bb1049c-a885-48d0-bdde-1758b99ce445",
+        "sourceNodeId": "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+        "targetNodeId": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "ffca48ff-858f-4960-b9dd-b5fa7e3700b3",
+        "sourceNodeId": "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+        "targetNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "13880328-2bb1-4d41-b967-82f46ea92153",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "5f4f9483-6a14-4b56-af3b-7ee76d999707",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "5ed4d7da-5ce1-4b8f-88d8-4b2a299cfba1",
+        "sourceNodeId": "908caeb2-9296-4b6f-9122-150e37c953c8",
+        "targetNodeId": "e880cee4-7dc8-457d-a7e6-ff1301ea7676",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "f89f1e5a-a0a2-4ad1-a6be-5fc9ed84ff97",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "b10fc277-4f2b-4cb8-bb9f-2cb323fa88ae",
+        "sourceNodeId": "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+        "targetNodeId": "b3d05783-fef0-483e-a4c0-58be4af4f68a",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "aa801a58-d951-4a1f-afb3-7840e5979a14",
+        "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+        "targetNodeId": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+        "protocol": "RESP",
+        "communicationType": "CACHE_ACCESS",
+        "dependencyType": "OPTIONAL",
+        "timeoutMs": 300,
+        "failureBehavior": "FALLBACK",
+        "criticality": "MEDIUM"
+      }
+    ],
+    "groups": [],
+    "canvas": {
+      "viewport": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "layout": "MANUAL"
+    },
+    "decisions": [
+      {
+        "id": "25371f45-002c-4c36-bca8-e6f9000cdf7b",
+        "title": "Shared store",
+        "rationale": "Single source for user templates.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "e880cee4-7dc8-457d-a7e6-ff1301ea7676"
+        ]
+      },
+      {
+        "id": "3e7edb7a-3d34-4c1c-8593-d7489d01f2d9",
+        "title": "Cache reads with Redis",
+        "rationale": "Reduces database load and response time for template retrieval by caching frequently accessed templates.",
+        "status": "PROPOSED",
+        "nodeIds": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "dc8c2fc9-8600-4958-8608-1e719fcb47f5"
+        ]
+      }
+    ],
+    "proposals": []
+  },
+  "selected": [
+    "36e5e965-2f58-4cee-bf67-eff6a8ed137e",
+    "9793e082-57ef-4628-bd3e-6ed9faa1ca13",
+    "b2568d75-e7fe-4da3-9b0e-1535ff985fa8"
+  ],
+  "impact": {
+    "direct": [
+      "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+      "d3819e1f-b65c-4e47-8670-d36d4e0a5e33"
+    ],
+    "transitive": [
+      "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+      "62df6ea1-090c-4652-bdf1-7b247faad9f1"
+    ],
+    "paths": [
+      {
+        "version": "ORIGINAL",
+        "direction": "CALLER",
+        "nodes": [
+          "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "CALLER",
+        "nodes": [
+          "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+          "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "908caeb2-9296-4b6f-9122-150e37c953c8"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "e880cee4-7dc8-457d-a7e6-ff1301ea7676"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "dc82e51b-0b1a-4fd2-a086-2e0ee9354370"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+          "b3d05783-fef0-483e-a4c0-58be4af4f68a"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "CALLER",
+        "nodes": [
+          "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "CALLER",
+        "nodes": [
+          "62df6ea1-090c-4652-bdf1-7b247faad9f1",
+          "3f5613ce-af22-4c6a-9168-397ceddfe68f",
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "908caeb2-9296-4b6f-9122-150e37c953c8"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "e880cee4-7dc8-457d-a7e6-ff1301ea7676"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "dc82e51b-0b1a-4fd2-a086-2e0ee9354370"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "dc82e51b-0b1a-4fd2-a086-2e0ee9354370",
+          "b3d05783-fef0-483e-a4c0-58be4af4f68a"
+        ]
+      }
+    ],
+    "changedPaths": [
+      {
+        "edgeId": "aa801a58-d951-4a1f-afb3-7840e5979a14",
+        "before": null,
+        "after": {
+          "id": "aa801a58-d951-4a1f-afb3-7840e5979a14",
+          "sourceNodeId": "d3819e1f-b65c-4e47-8670-d36d4e0a5e33",
+          "targetNodeId": "dc8c2fc9-8600-4958-8608-1e719fcb47f5",
+          "protocol": "RESP",
+          "communicationType": "CACHE_ACCESS",
+          "dependencyType": "OPTIONAL",
+          "timeoutMs": 300,
+          "failureBehavior": "FALLBACK",
+          "criticality": "MEDIUM"
+        }
+      }
+    ],
+    "brokenDependencies": [],
+    "decisions": [
+      "3e7edb7a-3d34-4c1c-8593-d7489d01f2d9"
+    ],
+    "infrastructure": [
+      "Template Service Cache · CACHE · Redis"
+    ],
+    "security": [
+      "Restrict access to cached data and separate tenant keys."
+    ],
+    "reliability": [
+      "Verify invalidation and fallback on cache misses."
+    ]
+  },
+  "issues": []
+}

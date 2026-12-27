@@ -1,0 +1,382 @@
+.assessment {
+  --warn: #9c5600;
+  --uncertain: #7044ba;
+  overflow-wrap: anywhere;
+}
+[data-theme='dark'] .assessment {
+  --warn: #ffc15d;
+  --uncertain: #cbb3ff;
+}
+.assessment h2 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.assessment h3 {
+  font-size: 15px;
+}
+.assessment p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.assessment small {
+  font-size: 12px;
+}
+.assessment .card {
+  min-width: 0;
+}
+.assessment :is(.PASS, .OPERATIONAL) {
+  --signal: var(--ok);
+}
+.assessment :is(.REVIEW, .DEGRADED) {
+  --signal: var(--warn);
+}
+.assessment .UNKNOWN {
+  --signal: var(--uncertain);
+}
+.assessment .UNAVAILABLE {
+  --signal: var(--bad);
+}
+.health-summary {
+  display: grid;
+  grid-template-columns: minmax(245px, 1fr) 2fr;
+  padding: 24px;
+  gap: 22px;
+}
+.health-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border-right: 1px solid var(--line);
+  padding-right: 18px;
+}
+.health-primary strong {
+  display: block;
+  margin: 7px 0 1px;
+  font-size: 13px;
+  color: var(--accent);
+}
+.health-primary p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.score-circle {
+  width: 106px;
+  position: relative;
+  flex-shrink: 0;
+}
+.score-circle span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 31px;
+  line-height: 1.1;
+}
+.score-circle small {
+  font-weight: 500;
+  margin-top: 3px;
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  font-size: 13px;
+}
+.category-grid .row {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.score-track {
+  height: 6px;
+  border-radius: 5px;
+  background: var(--line);
+  margin: 6px 0;
+}
+.score-track div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.assessment .health-note {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.assessment .health-summary {
+  padding-bottom: 16px;
+}
+.audit-settings > summary,
+.audit-rule > summary,
+.audit-head {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+.audit-settings summary::-webkit-details-marker,
+.audit-rule summary::-webkit-details-marker {
+  display: none;
+}
+.assessment details[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.audit-settings > summary {
+  font-weight: 600;
+}
+.audit-settings form {
+  padding: 5px 20px 22px;
+}
+.rubric-grid,
+.weights-grid,
+.scenario-fields {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.weights-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 8px 22px;
+  font-size: 13px;
+}
+.weights-grid label > input {
+  width: 66px;
+}
+.assessment-tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.assessment-tabs button {
+  padding: 6px 10px;
+  color: var(--muted);
+  font-weight: 550;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.assessment-tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--wash);
+}
+.audit-rule {
+  border-top: 1px solid var(--line);
+}
+.audit-rule > summary {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) auto 20px;
+  gap: 12px;
+}
+.audit-rule > summary:hover,
+.assessment-tabs button:hover {
+  background: var(--hover);
+}
+.audit-rule small,
+.explain-action small {
+  display: block;
+  margin-top: 3px;
+}
+.audit-rule .counts {
+  font-variant-numeric: tabular-nums;
+}
+.check-state,
+.assessment-chip,
+.state-count {
+  color: var(--signal, var(--muted));
+  font-weight: 600;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.assessment-chip {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--signal, var(--muted)) 10%, var(--paper));
+  padding: 3px 7px;
+}
+.rule-body {
+  margin: 0 20px 18px;
+  gap: 10px;
+}
+.rule-body article,
+.assessment-advice {
+  padding: 14px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.rule-body article p,
+.assessment-advice p {
+  margin-top: 6px;
+}
+.explain-action .text-link {
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 12px;
+}
+.explain-action .lucide {
+  width: 15px;
+  height: 15px;
+}
+.assessment-advice {
+  background: var(--wash);
+  font-size: 13px;
+  margin-top: 10px;
+}
+.scenario-form,
+.scenario-diff,
+.run-details {
+  padding: 20px 22px;
+}
+.scenario-fields {
+  grid-template-columns: 1fr 1.35fr 1fr;
+}
+.scenario-fields label,
+.scenario-versions label {
+  min-width: 0;
+}
+.scenario-versions {
+  align-items: flex-end;
+  gap: 14px;
+}
+.scenario-versions .primary {
+  margin-left: auto;
+}
+.scenario-versions label {
+  flex: 1;
+  max-width: 245px;
+  min-width: 150px;
+}
+.scenario-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.scenario-grid.paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.assessment-canvas {
+  overflow: hidden;
+}
+.assessment-canvas header,
+.assessment-canvas footer,
+.assessment-canvas > p {
+  padding: 14px 18px;
+}
+.assessment-canvas footer {
+  gap: 15px;
+}
+.state-count:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.scenario-board {
+  position: relative;
+  height: 360px;
+  background: var(--canvas);
+  border-block: 1px solid var(--line);
+}
+.paired .scenario-board {
+  height: 285px;
+}
+.scenario-board .react-flow__node:is(.OPERATIONAL, .UNAVAILABLE, .DEGRADED, .UNKNOWN) .tile {
+  border: 3px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 7%, var(--paper));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 12%, transparent);
+}
+.scenario-board .react-flow__node.OPERATIONAL .tile {
+  border-width: 2px;
+  box-shadow: none;
+  background: var(--paper);
+}
+.scenario-board .react-flow__node.UNKNOWN .tile {
+  border-style: dashed;
+}
+.scenario-diff > div,
+.sim-effect {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 13px;
+}
+.scenario-diff h3,
+.run-details h3 {
+  margin-bottom: 10px;
+}
+.run-details h3 {
+  margin-top: 18px;
+}
+.run-details .column {
+  padding: 11px 0 2px;
+  gap: 7px;
+}
+@media (max-width: 1170px) {
+  .health-summary {
+    grid-template-columns: 1fr;
+  }
+  .health-primary {
+    justify-content: flex-start;
+    border: none;
+  }
+  .score-circle {
+    width: 86px;
+  }
+  .scenario-grid.paired {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .audit-rule > summary {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 5px;
+    padding: 14px;
+  }
+  .audit-rule > summary > * {
+    grid-column: 1;
+  }
+  .audit-rule > summary > svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .scenario-fields {
+    grid-template-columns: 1fr;
+  }
+  .scenario-versions .primary,
+  .scenario-versions label {
+    width: 100%;
+    max-width: none;
+  }
+  .assessment :is(.health-summary, .scenario-form, .run-details, .scenario-diff) {
+    padding: 15px;
+  }
+  .scenario-board {
+    height: 260px;
+  }
+  .assessment-key small {
+    width: 100%;
+  }
+  .scenario-versions label {
+    min-width: 118px;
+  }
+  .assessment-tabs button {
+    font-size: 12px;
+    padding: 5px;
+  }
+}
+
+.assessment .limited-coverage {
+  color: var(--warn);
+  font-weight: 600;
+}

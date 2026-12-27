@@ -1,0 +1,10 @@
+**
+!pom.xml
+!services/
+!services/*/
+!services/*/pom.xml
+!services/*/src/
+!services/*/src/**
+!infrastructure/
+!infrastructure/java/
+!infrastructure/java/**

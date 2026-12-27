@@ -1,0 +1,108 @@
+services:
+  postgres:
+    image: &pg pgvector/pgvector:0.8.2-pg17@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+    mem_limit: 768m
+    networks: [backend]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db-init:
+    image: *pg
+    networks: [backend]
+    mem_limit: 96m
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-env.py}
+      ARCHITECTURE_DB_PASSWORD: ${ARCHITECTURE_DB_PASSWORD:?Run scripts/init-env.py}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Run scripts/init-env.py}
+      KNOWLEDGE_DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - ./postgres/init.sql:/init.sql:ro
+    command: ["psql", "-X", "-h", "postgres", "-U", "postgres", "-d", "postgres", "-f", "/init.sql"]
+
+  rabbitmq:
+    image: rabbitmq:4.3.8-alpine@sha256:e1fe6a0e703f0e6a94bfdeb8b2dc65e2531d721973f4b5bd52e4acc704ad019a
+    mem_limit: 512m
+    hostname: rabbitmq
+    init: true
+    stop_grace_period: 30s
+    networks: [backend]
+    environment:
+      RABBITMQ_DEFAULT_USER: diagramforge
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run scripts/init-env.py}
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+      - ./observability/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    healthcheck:
+      test: ["CMD", "su-exec", "rabbitmq", "rabbitmq-diagnostics", "-q", "check_running"]
+      start_period: 25s
+      interval: 15s
+      timeout: 8s
+      retries: 6
+
+  valkey:
+    image: valkey/valkey:8.1.13-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    mem_limit: 192m
+    environment:
+      REDISCLI_AUTH: ${VALKEY_PASSWORD:?Run scripts/init-env.py}
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\n' "$$REDISCLI_AUTH" >/tmp/auth.conf
+        exec valkey-server /tmp/auth.conf --maxmemory 110mb --maxmemory-policy noeviction --appendonly yes
+    user: valkey
+    networks: [cache]
+    volumes: [valkey-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Separate evictable, ephemeral reports from durable, non-evictable rate windows.
+  audit-cache:
+    image: valkey/valkey:8.1.13-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+    mem_limit: 64m
+    environment:
+      REDISCLI_AUTH: ${AUDIT_CACHE_PASSWORD:?Run scripts/init-env.py}
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\n' "$$REDISCLI_AUTH" >/tmp/auth.conf
+        exec valkey-server /tmp/auth.conf --save "" --appendonly no --maxmemory 32mb --maxmemory-policy allkeys-lru
+    user: valkey
+    networks: [reports]
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ollama:
+    profiles: [models]
+    networks: [backend, models]
+    image: ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
+    mem_limit: 5g
+    cpus: 1.5
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "${GENERATION_CONTEXT:-8192}"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 5s
+      retries: 5

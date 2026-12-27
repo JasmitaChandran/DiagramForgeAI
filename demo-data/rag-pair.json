@@ -1,0 +1,431 @@
+{
+  "prompt": "Design a notification management system that supports email, SMS and push notifications using asynchronous message processing.",
+  "withDocs": {
+    "name": "Notification Management",
+    "calls": [
+      {
+        "stage": "requirements",
+        "attempt": 1,
+        "latencyMs": 452,
+        "inputTokens": 236,
+        "outputTokens": 11
+      },
+      {
+        "stage": "generation",
+        "attempt": 1,
+        "latencyMs": 10967,
+        "inputTokens": 1354,
+        "outputTokens": 409
+      }
+    ],
+    "graph": {
+      "edges": [
+        {
+          "id": "3a1d34fd-1c93-4225-af2a-b1fcc6f3508b",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": {
+            "backoffMs": 1000,
+            "maxAttempts": 4
+          },
+          "sourceNodeId": "cd56dd83-4f09-4105-bf19-0fa0d31f925a",
+          "targetNodeId": "af172731-b60c-4cd0-a429-a9e24bb8949f",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        },
+        {
+          "id": "ad9a1b4d-487e-4a79-bc52-46ec347223d5",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": {
+            "backoffMs": 1000,
+            "maxAttempts": 4
+          },
+          "sourceNodeId": "af172731-b60c-4cd0-a429-a9e24bb8949f",
+          "targetNodeId": "06161ce6-ce7d-4af5-9221-f253ccaa4886",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cd56dd83-4f09-4105-bf19-0fa0d31f925a",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Spring Boot",
+          "displayName": "Notification API",
+          "componentType": "MICROSERVICE",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Receive notification requests from clients"
+          ],
+          "evidenceReferences": []
+        },
+        {
+          "id": "af172731-b60c-4cd0-a429-a9e24bb8949f",
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "RabbitMQ",
+          "displayName": "Message Queue",
+          "componentType": "MESSAGE_BROKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Buffer notification messages with retry logic"
+          ],
+          "evidenceReferences": [
+            {
+              "id": "a853ad98-6a91-44a4-b47c-ff1e11c540e7",
+              "chunkId": "52e9b6b1-c336-352b-b974-3ffd31d283d3",
+              "documentId": "42975fc2-c116-47f9-9cec-0bab9ce17ca9",
+              "documentRevision": "1"
+            }
+          ]
+        },
+        {
+          "id": "06161ce6-ce7d-4af5-9221-f253ccaa4886",
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Java",
+          "displayName": "Delivery Worker",
+          "componentType": "WORKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Send email, SMS, and push notifications via external services"
+          ],
+          "evidenceReferences": []
+        }
+      ],
+      "canvas": {
+        "zoom": 1,
+        "layout": "MANUAL",
+        "viewport": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "groups": [],
+      "decisions": [
+        {
+          "id": "bfa8696f-9866-4f70-8682-8bc20190b036",
+          "title": "Use asynchronous message delivery",
+          "status": "PROPOSED",
+          "nodeIds": [],
+          "rationale": "Asynchronous processing ensures scalability and decouples notification delivery from user-facing services.",
+          "evidenceReferences": [
+            {
+              "id": "a2d9b2e6-1b9f-482c-9139-b137dfa3be05",
+              "chunkId": "52e9b6b1-c336-352b-b974-3ffd31d283d3",
+              "documentId": "42975fc2-c116-47f9-9cec-0bab9ce17ca9",
+              "documentRevision": "1"
+            }
+          ]
+        },
+        {
+          "id": "f33c3021-f7a4-4e14-bd37-ac5c5304b7ca",
+          "title": "Asynchronous delivery and retries",
+          "status": "PROPOSED",
+          "nodeIds": [
+            "af172731-b60c-4cd0-a429-a9e24bb8949f"
+          ],
+          "rationale": "The cited source calls for asynchronous messaging. Use 3 retries after the initial attempt. The backoff is an AI recommendation.",
+          "evidenceReferences": [
+            {
+              "id": "3410223b-43e1-4fe4-ac61-c1dcc0c2a024",
+              "chunkId": "52e9b6b1-c336-352b-b974-3ffd31d283d3",
+              "documentId": "42975fc2-c116-47f9-9cec-0bab9ce17ca9",
+              "documentRevision": "1"
+            }
+          ]
+        }
+      ],
+      "proposals": []
+    },
+    "model": "qwen3:4b-instruct",
+    "risks": [
+      "External delivery services may fail or be rate-limited, causing message loss"
+    ],
+    "style": "EVENT_DRIVEN",
+    "context": {
+      "mode": "HYBRID",
+      "status": "RETRIEVED",
+      "sources": [
+        {
+          "key": "D1",
+          "page": null,
+          "score": 0.036120218579234975,
+          "title": "delivery.md",
+          "chunkId": "52e9b6b1-c336-352b-b974-3ffd31d283d3",
+          "excerpt": "# Delivery guarantees\nThe notification platform must use asynchronous message delivery with three retry attempts.",
+          "section": "Delivery guarantees",
+          "filename": "delivery.md",
+          "documentId": "42975fc2-c116-47f9-9cec-0bab9ce17ca9",
+          "documentRevision": "1"
+        }
+      ],
+      "latencyMs": 43
+    },
+    "summary": "A notification system that sends email, SMS, and push alerts via asynchronous message processing with three retry attempts.",
+    "warnings": [],
+    "assumptions": [
+      "Users will accept delayed delivery for non-critical notifications"
+    ],
+    "requirements": {
+      "functional": [
+        "Design a notification management system that supports email, SMS and push notifications"
+      ],
+      "nonFunctional": [
+        "using asynchronous message processing."
+      ]
+    },
+    "contextWindow": 8192,
+    "promptVersion": "v2",
+    "schemaVersion": 1
+  },
+  "baseline": {
+    "name": "Notification Management",
+    "calls": [
+      {
+        "stage": "requirements",
+        "attempt": 1,
+        "latencyMs": 437,
+        "inputTokens": 236,
+        "outputTokens": 11
+      },
+      {
+        "stage": "generation",
+        "attempt": 1,
+        "latencyMs": 15125,
+        "inputTokens": 1323,
+        "outputTokens": 577
+      }
+    ],
+    "graph": {
+      "edges": [
+        {
+          "id": "679e47d8-f20e-4c46-8569-9f4f33670fd3",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": null,
+          "sourceNodeId": "073e563a-0acf-438e-8607-1e4bff10d1f2",
+          "targetNodeId": "b29a3bce-047e-4683-8138-19ed53746cd1",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        },
+        {
+          "id": "a3bd4b5f-1199-4bc8-84c8-917b3078ca14",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": null,
+          "sourceNodeId": "b29a3bce-047e-4683-8138-19ed53746cd1",
+          "targetNodeId": "2df64069-3a20-4646-86e5-2c116157bd7f",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        },
+        {
+          "id": "53a126c2-2258-4c49-b67e-17511063f28f",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": null,
+          "sourceNodeId": "b29a3bce-047e-4683-8138-19ed53746cd1",
+          "targetNodeId": "fb8a1de1-e3ff-460e-b142-d22d95d51c6f",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        },
+        {
+          "id": "c2027bb8-f134-434a-94e8-2ff9d85871a7",
+          "protocol": "AMQP",
+          "criticality": "MEDIUM",
+          "retryPolicy": null,
+          "sourceNodeId": "b29a3bce-047e-4683-8138-19ed53746cd1",
+          "targetNodeId": "302a62b4-eb67-43d9-82b1-84e7285aad3a",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "DEAD_LETTER",
+          "communicationType": "ASYNCHRONOUS"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "073e563a-0acf-438e-8607-1e4bff10d1f2",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Spring Boot",
+          "displayName": "Notification API",
+          "componentType": "MICROSERVICE",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Receive notification requests from clients"
+          ],
+          "evidenceReferences": []
+        },
+        {
+          "id": "b29a3bce-047e-4683-8138-19ed53746cd1",
+          "position": {
+            "x": 300,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "RabbitMQ",
+          "displayName": "Notification Queue",
+          "componentType": "MESSAGE_BROKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Buffer notification tasks for delivery"
+          ],
+          "evidenceReferences": []
+        },
+        {
+          "id": "2df64069-3a20-4646-86e5-2c116157bd7f",
+          "position": {
+            "x": 600,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Java",
+          "displayName": "SMS Delivery Worker",
+          "componentType": "WORKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Send SMS notifications using an SMS gateway"
+          ],
+          "evidenceReferences": []
+        },
+        {
+          "id": "fb8a1de1-e3ff-460e-b142-d22d95d51c6f",
+          "position": {
+            "x": 900,
+            "y": 0
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Java",
+          "displayName": "Email Delivery Worker",
+          "componentType": "WORKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Send email notifications via SMTP"
+          ],
+          "evidenceReferences": []
+        },
+        {
+          "id": "302a62b4-eb67-43d9-82b1-84e7285aad3a",
+          "position": {
+            "x": 0,
+            "y": 160
+          },
+          "dimensions": {
+            "width": 224,
+            "height": 76
+          },
+          "technology": "Java",
+          "displayName": "Push Notification Worker",
+          "componentType": "WORKER",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          },
+          "responsibilities": [
+            "Send push notifications to mobile devices"
+          ],
+          "evidenceReferences": []
+        }
+      ],
+      "canvas": {
+        "zoom": 1,
+        "layout": "MANUAL",
+        "viewport": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "groups": [],
+      "decisions": [
+        {
+          "id": "d82eb570-3a27-4942-9e84-61d172b191aa",
+          "title": "Use asynchronous message processing",
+          "status": "PROPOSED",
+          "nodeIds": [],
+          "rationale": "Asynchronous processing allows decoupling of notification delivery from the main application flow, improving scalability and fault tolerance.",
+          "evidenceReferences": []
+        }
+      ],
+      "proposals": []
+    },
+    "model": "qwen3:4b-instruct",
+    "risks": [
+      "SMS gateway may have rate limits or downtime affecting delivery reliability"
+    ],
+    "style": "EVENT_DRIVEN",
+    "context": {
+      "mode": null,
+      "status": "DISABLED",
+      "sources": [],
+      "latencyMs": null
+    },
+    "summary": "A notification system that sends email, SMS, and push alerts via an asynchronous message queue.",
+    "warnings": [],
+    "assumptions": [
+      "Users will send notifications via a centralized API endpoint."
+    ],
+    "requirements": {
+      "functional": [
+        "Design a notification management system that supports email, SMS and push notifications"
+      ],
+      "nonFunctional": [
+        "using asynchronous message processing."
+      ]
+    },
+    "contextWindow": 8192,
+    "promptVersion": "v2",
+    "schemaVersion": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "source": {"type": "string", "pattern": "^D[1-5]$"},
+    "risk": {"type": "string", "enum": ["DUPLICATE_DELIVERY", "RETRY_STORM", "DELAYED_DELIVERY", "EXHAUSTED_RETRIES"]}
+  },
+  "required": ["source", "risk"],
+  "additionalProperties": false
+}

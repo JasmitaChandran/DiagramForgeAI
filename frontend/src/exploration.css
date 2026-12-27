@@ -1,0 +1,147 @@
+.exploration {
+  min-width: 0;
+}
+.exploration .card:not(.explore-diagram) {
+  padding: 18px 20px;
+}
+.exploration > p {
+  max-width: 75ch;
+}
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.explore-diagram {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.explore-diagram h2 {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.explore-canvas {
+  height: 320px;
+  position: relative;
+  background: var(--canvas);
+}
+.explore-details summary,
+.workflow-branch summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.explore-details summary + *,
+.workflow-branch summary + * {
+  margin-top: 14px;
+}
+.exploration .row:has(input[type='checkbox']) {
+  gap: 8px;
+}
+.file-select {
+  display: flex;
+  gap: 8px;
+}
+.file-select input {
+  max-width: 100%;
+}
+.staged-config {
+  display: grid;
+  gap: 8px;
+}
+.fact {
+  min-width: 0;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.fact ul,
+.explore-details > ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.explore-findings {
+  display: grid;
+}
+.finding {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 5px;
+}
+.finding:last-child {
+  border-bottom: 0;
+}
+.drift-status {
+  border-radius: 5px;
+  background: var(--bg);
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.drift-status.CONFIRMED_MISMATCH {
+  color: var(--bad);
+}
+.drift-status.POSSIBLE_MISMATCH {
+  color: var(--muted);
+  outline: 1px dashed var(--border);
+}
+.drift-status.MATCH {
+  color: var(--ok);
+}
+.workflow-step {
+  display: grid;
+  align-items: end;
+  gap: 10px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
+}
+.workflow-branch {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 8px;
+}
+.workflow-branch legend {
+  font-weight: 650;
+  padding: 0 6px;
+}
+.playback-caption {
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 7px;
+}
+.explore-canvas .flow-active .tile {
+  outline: 3px solid var(--accent);
+}
+.explore-canvas .react-flow__edge.flow-active .react-flow__edge-path {
+  stroke: var(--accent);
+}
+.explore-canvas .react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 6 9 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-canvas .react-flow__edge.animated .react-flow__edge-path {
+    animation: none;
+  }
+}
+@media (max-width: 850px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
+  .workflow-step {
+    grid-template-columns: 1fr 1fr;
+  }
+  .explore-canvas {
+    height: 270px;
+  }
+}
+@media (max-width: 470px) {
+  .workflow-step {
+    grid-template-columns: 1fr auto;
+  }
+  .workflow-step label {
+    grid-column: 1/-1;
+  }
+}

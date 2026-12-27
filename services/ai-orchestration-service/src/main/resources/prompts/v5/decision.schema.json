@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "context",
+    "decision",
+    "rationale",
+    "alternatives",
+    "benefits",
+    "tradeOffs",
+    "constraints"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "decision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "alternatives": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "benefits": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "tradeOffs": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "constraints": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  }
+}

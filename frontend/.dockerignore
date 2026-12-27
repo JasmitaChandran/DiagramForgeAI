@@ -1,0 +1,9 @@
+node_modules
+dist
+.env*
+playwright-report
+test-results
+
+portfolio/
+portfolio-dist/
+portfolio-results/

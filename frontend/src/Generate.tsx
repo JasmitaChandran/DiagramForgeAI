@@ -1,0 +1,323 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { ReactFlowProvider } from '@xyflow/react'
+import { Sparkles, Check, Download } from 'lucide-react'
+import { api, base, cache, collection, download, go, notify, resource, ask } from './state'
+import { title, type Architecture, type Graph, type Project } from './graph'
+import { Busy, Failure } from './common'
+import { Sources, Citation, type EvidenceContext } from './Evidence'
+import { Activity } from './Activity'
+import { Board } from './Board'
+import { arrange } from './layout'
+
+const styles = [
+  'AUTO',
+  'MICROSERVICES',
+  'MONOLITH',
+  'MODULAR_MONOLITH',
+  'EVENT_DRIVEN',
+  'LAYERED',
+  'HEXAGONAL',
+  'SERVERLESS',
+]
+export type Proposal = {
+  name: string
+  graph: Graph
+  summary: string
+  model: string
+  promptVersion: string
+  style: string
+  requirements: { functional: string[]; nonFunctional: string[] }
+  assumptions: string[]
+  risks: string[]
+  warnings?: string[]
+  context: EvidenceContext
+  calls: { stage: string; attempt: number; latencyMs: number; inputTokens: number; outputTokens: number }[]
+}
+export type Job = { id: string; state: string; result: Proposal | null; failure: string | null }
+const terminal = (job?: Job) => !!job && ['SUCCEEDED', 'FAILED', 'CANCELLED'].includes(job.state)
+
+export default function Generate({ project }: { project: Project }) {
+  const key = 'df-job-generation-' + project.id
+  const path = base(project.id) + '/jobs'
+  const [id, setId] = useState(sessionStorage.getItem(key) || '')
+  const [prompt, edit] = useState('')
+  const [style, choose] = useState(styles[0])
+  const [busy, pending] = useState(false)
+  const [error, fail] = useState<unknown>()
+  const job = useQuery({
+    queryKey: [path, id],
+    queryFn: () => api<Job>(path + '/' + id),
+    enabled: !!id,
+    refetchInterval: (q) => (terminal(q.state.data) ? false : 8000),
+  })
+  const proposal = job.data?.result
+  function reset() {
+    sessionStorage.removeItem(key)
+    setId('')
+    fail(null)
+  }
+  async function submit(cancel = false) {
+    pending(true)
+    fail(null)
+    try {
+      const result = cancel
+        ? await api<Job>(path + '/' + id, 'DELETE')
+        : await api<Job>(path, 'POST', { kind: 'GENERATION', prompt, style })
+      cache.setQueryData([path, result.id], result)
+      sessionStorage.setItem(key, result.id)
+      setId(result.id)
+    } catch (e) {
+      if (cancel) void job.refetch()
+      fail(e)
+    } finally {
+      pending(false)
+    }
+  }
+  return (
+    <div className="generation column">
+      <div className="row spread">
+        <h1>{proposal ? 'Review proposal' : 'Generate architecture'}</h1>
+        {id && (terminal(job.data) || job.isError) && (
+          <button className="btn" onClick={reset}>
+            {proposal ? 'Dismiss proposal' : 'New request'}
+          </button>
+        )}
+      </div>
+      {!id ? (
+        <form
+          className="column card"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submit()
+          }}
+        >
+          <label>
+            System requirements
+            <textarea
+              required
+              maxLength={4000}
+              rows={6}
+              value={prompt}
+              onChange={(e) => edit(e.target.value)}
+              placeholder="Describe the system, its users, communication patterns and constraints…"
+            />
+          </label>
+          <small>
+            {prompt.length} / 4000 · Local inference · Relevant indexed excerpts from {project.name} may be
+            included.
+          </small>
+          <label>
+            Architecture style
+            <select value={style} onChange={(e) => choose(e.target.value)}>
+              {styles.map((s) => (
+                <option key={s} value={s}>
+                  {s === 'AUTO' ? 'Recommend a style' : title(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="row spread">
+            <p>Review the proposal before creating a new architecture.</p>
+            <button className="btn primary" disabled={!prompt.trim() || busy}>
+              <Sparkles />
+              Generate proposal
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          {job.isError && <Failure error={job.error} retry={job.refetch} />}
+          {proposal?.graph && <Review proposal={proposal} project={project} clear={reset} />}
+          {job.data?.failure && (
+            <p role="alert">
+              {job.data.failure === 'MODEL_DISABLED'
+                ? 'Local generation is disabled on this server.'
+                : 'Generation failed · ' + title(job.data.failure)}{' '}
+              No architecture was created.
+            </p>
+          )}
+          {job.data?.state === 'CANCELLED' && (
+            <p role="status">Generation cancelled. No architecture was created.</p>
+          )}
+          <section className="card column">
+            <div className="row spread">
+              <h3>Job activity</h3>
+              {!terminal(job.data) && (
+                <button className="btn" disabled={busy} onClick={() => submit(true)}>
+                  Cancel generation
+                </button>
+              )}
+            </div>
+            <Activity path={path} id={id} kind="Generation" />
+          </section>
+        </>
+      )}
+      {!!error && <Failure error={error} />}
+    </div>
+  )
+}
+
+function Review({
+  proposal: p,
+  project,
+  clear,
+}: {
+  proposal: Proposal
+  project: Project
+  clear: () => void
+}) {
+  const [selection, select] = useState<string[]>([])
+  const [busy, pending] = useState(false)
+  const [error, fail] = useState<unknown>()
+  const layout = useQuery({
+    queryKey: ['proposal-layout', p.graph.nodes[0].id],
+    queryFn: () => arrange(p.graph),
+  })
+  const graph = layout.data
+  if (!graph) return layout.isError ? <Failure error={layout.error} retry={layout.refetch} /> : <Busy />
+  const document = {
+    schemaVersion: 1,
+    name: p.name,
+    description: p.summary,
+    graph: { ...graph, requirements: p.requirements },
+  }
+  async function approve() {
+    if (
+      !(await ask(
+        'Create “' + p.name + '” in ' + project.name + '? Existing architectures will stay unchanged.',
+        'Create architecture',
+      ))
+    )
+      return
+    pending(true)
+    try {
+      const model = await api<Architecture>(collection(project.id) + '/import', 'POST', document)
+      cache.setQueryData([resource(project.id, model.id)], model)
+      void cache.invalidateQueries({ queryKey: [collection(project.id)] })
+      clear()
+      notify('Architecture created')
+      go('editor/' + project.id + '/' + model.id)
+    } catch (e) {
+      fail(e)
+      pending(false)
+    }
+  }
+  return (
+    <>
+      <section className="card column">
+        <div className="row spread">
+          <h2>{p.name}</h2>
+          <span className="tag">
+            {title(p.style)} · {p.model} · Prompt {p.promptVersion}
+          </span>
+        </div>
+        <p>{p.summary}</p>
+        {p.warnings?.map((warning) => (
+          <strong key={warning}>Review needed · {title(warning)}</strong>
+        ))}
+        <div className="proposal-board">
+          <ReactFlowProvider>
+            <Board graph={graph} change={() => {}} disabled selection={selection} select={select} />
+          </ReactFlowProvider>
+        </div>
+        <div className="row spread">
+          <small>
+            New architecture · +{graph.nodes.length} components · +{graph.edges.length} links · +
+            {graph.decisions.length} proposed {graph.decisions.length === 1 ? 'decision' : 'decisions'}
+          </small>
+          <div className="row">
+            <button
+              className="btn"
+              onClick={() => download('proposal.json', JSON.stringify({ ...p, graph }, null, 2))}
+            >
+              <Download />
+              Proposal JSON
+            </button>
+            <button
+              className="btn primary"
+              disabled={busy || p.warnings?.some((w) => w.startsWith('CONFLICTING_'))}
+              onClick={approve}
+            >
+              <Check />
+              Approve and save
+            </button>
+          </div>
+        </div>
+        {!!error && <Failure error={error} />}
+      </section>
+      <div className="proposal-details">
+        <section className="card column">
+          <h3>User requirements</h3>
+          <Lines heading="Functional" items={p.requirements.functional} />
+          <Lines heading="Non-functional" items={p.requirements.nonFunctional} />
+          <h3>Project evidence</h3>
+          <Sources project={project.id} context={p.context} />
+        </section>
+        <section className="card column">
+          <h3>Technology choices</h3>
+          {graph.nodes.map((n) => (
+            <div key={n.id}>
+              <strong>{n.technology}</strong> ·{' '}
+              {n.configuration?.technologyBasis === 'DOCUMENT_REQUIREMENT'
+                ? 'Document requirement'
+                : 'AI recommendation'}
+              <p>{n.displayName}</p>
+              {n.evidenceReferences?.map((ref) => (
+                <Citation key={ref.id} project={project.id} source={ref} />
+              ))}
+            </div>
+          ))}
+          <h3>Proposed decisions</h3>
+          {graph.decisions.map((d) => (
+            <div key={d.id}>
+              <strong>{d.title}</strong>
+              <p>{d.rationale}</p>
+              {d.evidenceReferences?.length ? (
+                d.evidenceReferences.map((ref) => <Citation key={ref.id} project={project.id} source={ref} />)
+              ) : (
+                <small>AI recommendation</small>
+              )}
+            </div>
+          ))}
+          <Lines heading="Unresolved assumptions" items={p.assumptions} />
+          <Lines heading="Potential risks" items={p.risks} />
+        </section>
+      </div>
+      <details className="card">
+        <summary>Review components, links and inference metrics</summary>
+        {graph.nodes.map((n) => (
+          <p key={n.id}>
+            <strong>
+              {n.displayName} · {n.technology}
+            </strong>{' '}
+            — {n.responsibilities?.join(', ')} {n.evidenceReferences?.map((ref) => ref.chunkId).join(', ')}
+          </p>
+        ))}
+        {graph.edges.map((e) => (
+          <p key={e.id}>
+            {graph.nodes.find((n) => n.id === e.sourceNodeId)?.displayName} →{' '}
+            {graph.nodes.find((n) => n.id === e.targetNodeId)?.displayName} · {e.protocol} ·{' '}
+            {title(e.communicationType)}{' '}
+            {e.retryPolicy && ' · ' + e.retryPolicy.maxAttempts + ' total attempts'}
+          </p>
+        ))}
+        {p.calls.map((c) => (
+          <p key={c.stage + c.attempt}>
+            {title(c.stage)} #{c.attempt} · {c.latencyMs} ms · {c.inputTokens} input / {c.outputTokens} output
+            tokens
+          </p>
+        ))}
+      </details>
+    </>
+  )
+}
+
+function Lines({ heading, items }: { heading: string; items: string[] }) {
+  return (
+    <div>
+      <strong>{heading}</strong>
+      {items.length ? items.map((s, i) => <p key={i}>{s}</p>) : <p>None identified</p>}
+    </div>
+  )
+}

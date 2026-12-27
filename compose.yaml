@@ -1,0 +1,174 @@
+name: diagramforge-ai
+
+x-platform: &platform
+  SPRING_PROFILES_ACTIVE: platform
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+  TRACE_EXPORT: ${TRACE_EXPORT:-false}
+  TRACE_ENDPOINT: http://otel-collector:4318/v1/traces
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: ${TRACE_SAMPLE:-0.1}
+x-backend: &backend
+  <<: *platform
+  BROKER_USER: diagramforge
+  BROKER_PASSWORD: ${RABBITMQ_PASSWORD:?Run scripts/init-env.py}
+x-services: &services
+  mem_limit: 512m
+  networks: [backend]
+  secrets: [jwt-public.pem]
+  depends_on:
+    db-init: {condition: service_completed_successfully}
+    rabbitmq: {condition: service_healthy}
+x-probe: &probe
+  start_period: 45s
+  interval: 10s
+  timeout: 5s
+  retries: 5
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    mem_limit: 512m
+    networks: [edge, backend, cache]
+    secrets: [jwt-public.pem]
+    environment:
+      <<: *platform
+      ARCHITECTURE_SERVICE_URL: http://architecture-service:8081
+      AI_SERVICE_URL: http://ai-orchestration-service:8082
+      KNOWLEDGE_SERVICE_URL: http://knowledge-service:8083
+      SPRING_DATA_REDIS_HOST: valkey
+      SPRING_DATA_REDIS_PASSWORD: ${VALKEY_PASSWORD:?Run scripts/init-env.py}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173}
+      AUTH_LIMIT: ${AUTH_LIMIT:-20}
+      REQUEST_LIMIT: ${REQUEST_LIMIT:-120}
+      MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-131072}
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
+    depends_on:
+      valkey: {condition: service_healthy}
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+
+  architecture-service:
+    <<: *services
+    build:
+      context: .
+      dockerfile: services/architecture-service/Dockerfile
+    networks: [backend, reports]
+    secrets: [jwt-public.pem, jwt-private.pem]
+    environment:
+      <<: *backend
+      DB_URL: jdbc:postgresql://postgres:5432/architecture_db
+      AI_SERVICE_URL: http://ai-orchestration-service:8082
+      DB_USER: architecture_app
+      DB_PASSWORD: ${ARCHITECTURE_DB_PASSWORD:?Run scripts/init-env.py}
+      SPRING_DATA_REDIS_HOST: audit-cache
+      SPRING_DATA_REDIS_PASSWORD: ${AUDIT_CACHE_PASSWORD:?Run scripts/init-env.py}
+      AUDIT_CACHE_ENABLED: "true"
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS:-900}
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+
+  ai-orchestration-service:
+    <<: *services
+    build:
+      context: .
+      dockerfile: services/ai-orchestration-service/Dockerfile
+    environment:
+      <<: *backend
+      DB_URL: jdbc:postgresql://postgres:5432/ai_db
+      DB_USER: ai_app
+      DB_PASSWORD: ${AI_DB_PASSWORD:?Run scripts/init-env.py}
+      ARCHITECTURE_SERVICE_URL: http://architecture-service:8081
+      KNOWLEDGE_SERVICE_URL: http://knowledge-service:8083
+      OLLAMA_URL: ${GENERATION_OLLAMA_URL:-http://ollama:11434}
+      GENERATION_MODEL: ${GENERATION_MODEL:-qwen3:4b-instruct}
+      GENERATION_FALLBACK: ${GENERATION_FALLBACK:-gemma3:1b}
+      GENERATION_CONTEXT: ${GENERATION_CONTEXT:-8192}
+      GENERATION_TIMEOUT_SECONDS: ${GENERATION_TIMEOUT_SECONDS:-90}
+      GENERATION_CAPACITY: ${GENERATION_CAPACITY:-8}
+      GENERATION_ENABLED: ${GENERATION_ENABLED:-false}
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/actuator/health"]
+
+  knowledge-service:
+    <<: *services
+    build:
+      context: .
+      dockerfile: services/knowledge-service/Dockerfile
+    environment:
+      <<: *backend
+      DB_URL: jdbc:postgresql://postgres:5432/knowledge_db
+      DB_USER: knowledge_app
+      DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?Run scripts/init-env.py}
+      ARCHITECTURE_SERVICE_URL: http://architecture-service:8081
+      EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-false}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-32}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-5}
+      OLLAMA_URL: http://ollama:11434
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8083/actuator/health"]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GITHUB_URL: ${VITE_GITHUB_URL:-}
+    mem_limit: 64m
+    depends_on:
+      api-gateway: {condition: service_healthy}
+    networks: [edge]
+    ports: ["127.0.0.1:${WEB_PORT:-5173}:8080"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+
+  postgres:
+    extends: {file: infrastructure/compose.data.yaml, service: postgres}
+  db-init:
+    extends: {file: infrastructure/compose.data.yaml, service: db-init}
+    depends_on:
+      postgres: {condition: service_healthy}
+  rabbitmq:
+    extends: {file: infrastructure/compose.data.yaml, service: rabbitmq}
+  valkey:
+    extends: {file: infrastructure/compose.data.yaml, service: valkey}
+  audit-cache:
+    extends: {file: infrastructure/compose.data.yaml, service: audit-cache}
+  ollama:
+    extends: {file: infrastructure/compose.data.yaml, service: ollama}
+  container-metrics:
+    extends: {file: infrastructure/compose.observability.yaml, service: container-metrics}
+  otel-collector:
+    extends: {file: infrastructure/compose.observability.yaml, service: otel-collector}
+  prometheus:
+    extends: {file: infrastructure/compose.observability.yaml, service: prometheus}
+  grafana:
+    extends: {file: infrastructure/compose.observability.yaml, service: grafana}
+    depends_on:
+      prometheus: {condition: service_healthy}
+
+networks:
+  edge: {}
+  monitoring: {}
+  models: {}
+  backend: {internal: true}
+  cache: {internal: true}
+  reports: {internal: true}
+
+volumes:
+  postgres-data:
+  rabbit-data:
+  valkey-data:
+  ollama-data:
+  prometheus-data:
+  grafana-data:
+
+secrets:
+  jwt-private.pem:
+    file: ./.secrets/jwt-private.pem
+  jwt-public.pem:
+    file: ./.secrets/jwt-public.pem

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "name": "Order processing",
+  "description": "Synthetic checkout",
+  "graph": {
+    "nodes": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "displayName": "Orders",
+        "componentType": "MICROSERVICE",
+        "technology": "Java 21",
+        "description": "Accepts orders",
+        "position": {
+          "x": 32.5,
+          "y": 40
+        },
+        "dimensions": {
+          "width": 180,
+          "height": 96
+        },
+        "responsibilities": [
+          "Validate orders"
+        ],
+        "deployment": {
+          "environment": "demo",
+          "region": "local",
+          "replicas": 2
+        },
+        "configuration": {
+          "pool.max": "8"
+        },
+        "evidenceReferences": [
+          {
+            "id": "10000000-0000-4000-8000-000000000005",
+            "documentId": "10000000-0000-4000-8000-000000000006",
+            "documentRevision": "1",
+            "chunkId": "requirements-2"
+          }
+        ],
+        "availability": {
+          "targetPercent": 99.9,
+          "redundancy": "ACTIVE_ACTIVE"
+        },
+        "groupId": "10000000-0000-4000-8000-000000000004"
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "displayName": "Orders data",
+        "componentType": "DATABASE",
+        "technology": "PostgreSQL",
+        "position": {
+          "x": 300,
+          "y": 40
+        },
+        "dimensions": {
+          "width": 170,
+          "height": 90
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "sourceNodeId": "10000000-0000-4000-8000-000000000001",
+        "targetNodeId": "10000000-0000-4000-8000-000000000002",
+        "protocol": "JDBC",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "description": "Stores orders",
+        "timeoutMs": 800,
+        "retryPolicy": {
+          "maxAttempts": 2,
+          "backoffMs": 100
+        },
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      }
+    ],
+    "groups": [
+      {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "name": "Backend",
+        "position": {
+          "x": 10,
+          "y": 10
+        },
+        "dimensions": {
+          "width": 220,
+          "height": 160
+        }
+      }
+    ],
+    "canvas": {
+      "viewport": {
+        "x": -10,
+        "y": 25
+      },
+      "zoom": 1.25,
+      "layout": "LEFT_TO_RIGHT"
+    },
+    "decisions": [
+      {
+        "id": "10000000-0000-4000-8000-000000000007",
+        "title": "Relational storage",
+        "rationale": "Transactions",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "10000000-0000-4000-8000-000000000002"
+        ]
+      }
+    ],
+    "proposals": [
+      {
+        "id": "10000000-0000-4000-8000-000000000008",
+        "summary": "Split validation",
+        "status": "OPEN",
+        "nodeIds": [
+          "10000000-0000-4000-8000-000000000001"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "model": "all-minilm:22m@1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "queries": 9,
+  "report": {
+    "LEXICAL": {
+      "recallAt3": 0.6666666666666666,
+      "mrrAt3": 0.6666666666666666,
+      "correctCitations": 11,
+      "totalCitations": 11,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "SEMANTIC": {
+      "recallAt3": 1,
+      "mrrAt3": 1,
+      "correctCitations": 11,
+      "totalCitations": 11,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "HYBRID": {
+      "recallAt3": 1,
+      "mrrAt3": 1,
+      "correctCitations": 16,
+      "totalCitations": 16,
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

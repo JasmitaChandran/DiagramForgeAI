@@ -1,0 +1,12 @@
+# Optional Docker Desktop development mode. No new host ports.
+services:
+  ai-orchestration-service:
+    networks: [backend, models]
+    environment:
+      GENERATION_ENABLED: "true"
+      OLLAMA_URL: http://host.docker.internal:11434
+  knowledge-service:
+    networks: [backend, models]
+    environment:
+      EMBEDDINGS_ENABLED: "true"
+      OLLAMA_URL: http://host.docker.internal:11434

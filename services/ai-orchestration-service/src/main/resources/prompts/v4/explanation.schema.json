@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "explanation",
+    "improvement"
+  ],
+  "properties": {
+    "explanation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "improvement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    }
+  }
+}

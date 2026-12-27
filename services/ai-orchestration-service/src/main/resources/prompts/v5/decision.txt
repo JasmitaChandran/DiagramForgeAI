@@ -1,0 +1,1 @@
+Draft a proposed architectural decision for the supplied component and question. Use one short plain sentence per field. Explain the technical choice and costs. Suggest a specific alternative design in alternatives, even when the question mentions only one option. Mark unverified constraints as assumptions or unknown. Do not invent evidence, IDs, approvals or guarantees.

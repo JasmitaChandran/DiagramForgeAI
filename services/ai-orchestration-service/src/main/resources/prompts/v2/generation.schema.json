@@ -1,0 +1,192 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "MICROSERVICES",
+        "MONOLITH",
+        "MODULAR_MONOLITH",
+        "EVENT_DRIVEN",
+        "LAYERED",
+        "HEXAGONAL",
+        "SERVERLESS"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CLIENT",
+              "API_GATEWAY",
+              "MICROSERVICE",
+              "DATABASE",
+              "CACHE",
+              "MESSAGE_BROKER",
+              "LOAD_BALANCER",
+              "AUTH_SERVICE",
+              "EXTERNAL_API",
+              "OBJECT_STORAGE",
+              "WORKER",
+              "CONTAINER",
+              "MONITORING",
+              "CUSTOM"
+            ]
+          },
+          "technology": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "responsibility": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 8
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "type",
+          "technology",
+          "responsibility",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "protocol": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "communication": {
+            "type": "string",
+            "enum": [
+              "SYNCHRONOUS",
+              "ASYNCHRONOUS",
+              "EVENT_DRIVEN",
+              "DATABASE_ACCESS",
+              "CACHE_ACCESS"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "protocol",
+          "communication"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 8
+          }
+        },
+        "required": [
+          "title",
+          "rationale"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 6
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "minItems": 0,
+      "maxItems": 6
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "minItems": 1,
+      "maxItems": 6
+    }
+  },
+  "required": [
+    "name",
+    "style",
+    "summary",
+    "nodes",
+    "edges",
+    "decisions",
+    "assumptions",
+    "risks"
+  ],
+  "additionalProperties": false
+}

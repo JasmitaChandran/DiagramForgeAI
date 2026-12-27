@@ -1,0 +1,542 @@
+{
+  "versions": [
+    {
+      "id": "445dc151-9e22-4f44-894b-5647d37aba2c",
+      "graph": {
+        "nodes": [
+          {
+            "id": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "displayName": "Event Publisher",
+            "componentType": "MICROSERVICE",
+            "technology": "Spring Boot",
+            "position": {
+              "x": 12.0,
+              "y": 31.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Triggers notification events on user action"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "displayName": "Message Broker",
+            "componentType": "MESSAGE_BROKER",
+            "technology": "RabbitMQ",
+            "position": {
+              "x": 368.0,
+              "y": 31.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Routes notification events to appropriate workers"
+            ],
+            "deployment": {
+              "environment": "demo",
+              "region": "local",
+              "replicas": 1
+            },
+            "evidenceReferences": [],
+            "availability": {
+              "targetPercent": 99.0,
+              "redundancy": "NONE"
+            }
+          },
+          {
+            "id": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "displayName": "Email Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 174.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends email notifications using SMTP"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "displayName": "SMS Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 336.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends SMS via third-party API"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "displayName": "Push Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 12.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends push notifications to mobile apps"
+            ],
+            "evidenceReferences": []
+          }
+        ],
+        "edges": [
+          {
+            "id": "f6a16629-9d63-4602-a5e8-05ab8168c500",
+            "sourceNodeId": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "targetNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "89236dfd-cfa6-44d5-aaae-5b8210b24518",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "b4c4b64c-5b7d-41a0-834b-edf6598f69ca",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "5d053ef8-b2df-4dcc-90ef-c7399732d0c9",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          }
+        ],
+        "groups": [],
+        "canvas": {
+          "viewport": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "zoom": 1.0,
+          "layout": "LEFT_TO_RIGHT"
+        },
+        "decisions": [
+          {
+            "id": "42732682-d76b-47c7-9fb3-862a9c193e12",
+            "title": "Use event-driven architecture with message broker",
+            "rationale": "Enables decoupling of notification types and allows independent scaling of each channel.",
+            "status": "PROPOSED",
+            "nodeIds": []
+          }
+        ],
+        "proposals": []
+      }
+    },
+    {
+      "id": "f03e5b6f-c300-41ae-8267-8b035b140295",
+      "graph": {
+        "nodes": [
+          {
+            "id": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "displayName": "Event Publisher",
+            "componentType": "MICROSERVICE",
+            "technology": "Spring Boot",
+            "position": {
+              "x": 12.0,
+              "y": 31.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Triggers notification events on user action"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "displayName": "Message Broker",
+            "componentType": "MESSAGE_BROKER",
+            "technology": "RabbitMQ",
+            "position": {
+              "x": 368.0,
+              "y": 31.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Routes notification events to appropriate workers"
+            ],
+            "deployment": {
+              "environment": "demo",
+              "region": "local",
+              "replicas": 2
+            },
+            "evidenceReferences": [],
+            "availability": {
+              "targetPercent": 99.0,
+              "redundancy": "ACTIVE_ACTIVE"
+            }
+          },
+          {
+            "id": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "displayName": "Email Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 174.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends email notifications using SMTP"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "displayName": "SMS Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 336.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends SMS via third-party API"
+            ],
+            "evidenceReferences": []
+          },
+          {
+            "id": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "displayName": "Push Worker",
+            "componentType": "WORKER",
+            "technology": "Java",
+            "position": {
+              "x": 724.0,
+              "y": 12.0
+            },
+            "dimensions": {
+              "width": 224.0,
+              "height": 76.0
+            },
+            "responsibilities": [
+              "Sends push notifications to mobile apps"
+            ],
+            "evidenceReferences": []
+          }
+        ],
+        "edges": [
+          {
+            "id": "f6a16629-9d63-4602-a5e8-05ab8168c500",
+            "sourceNodeId": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "targetNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "89236dfd-cfa6-44d5-aaae-5b8210b24518",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "b4c4b64c-5b7d-41a0-834b-edf6598f69ca",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          },
+          {
+            "id": "5d053ef8-b2df-4dcc-90ef-c7399732d0c9",
+            "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "targetNodeId": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "protocol": "AMQP",
+            "communicationType": "ASYNCHRONOUS",
+            "dependencyType": "REQUIRED",
+            "failureBehavior": "DEAD_LETTER",
+            "criticality": "MEDIUM"
+          }
+        ],
+        "groups": [],
+        "canvas": {
+          "viewport": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "zoom": 1.0,
+          "layout": "LEFT_TO_RIGHT"
+        },
+        "decisions": [
+          {
+            "id": "42732682-d76b-47c7-9fb3-862a9c193e12",
+            "title": "Use event-driven architecture with message broker",
+            "rationale": "Enables decoupling of notification types and allows independent scaling of each channel.",
+            "status": "PROPOSED",
+            "nodeIds": []
+          }
+        ],
+        "proposals": []
+      }
+    }
+  ],
+  "changes": [
+    {
+      "path": "/nodes/ef506d10-1fb2-43ce-a5b0-aed25b57b3d8/availability/redundancy",
+      "type": "MODIFIED",
+      "category": "CONFIGURATION",
+      "before": "NONE",
+      "after": "ACTIVE_ACTIVE"
+    },
+    {
+      "path": "/nodes/ef506d10-1fb2-43ce-a5b0-aed25b57b3d8/deployment/replicas",
+      "type": "MODIFIED",
+      "category": "CONFIGURATION",
+      "before": 1,
+      "after": 2
+    }
+  ],
+  "simulation": {
+    "scenario": {
+      "kind": "BROKER_OUTAGE",
+      "targetId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+      "scope": "REPLICA",
+      "addedLatencyMs": null
+    },
+    "runs": [
+      {
+        "versionId": "445dc151-9e22-4f44-894b-5647d37aba2c",
+        "applicable": true,
+        "nodes": [
+          {
+            "id": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "state": "UNKNOWN",
+            "explanation": "Delivery is unavailable. Producer buffering is unspecified.",
+            "recommendation": "Confirm durable buffering and whether publication blocks the request.",
+            "causes": [
+              "f6a16629-9d63-4602-a5e8-05ab8168c500"
+            ]
+          },
+          {
+            "id": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "state": "UNAVAILABLE",
+            "explanation": "The only declared replica failed.",
+            "recommendation": "Replace it and verify readiness before routing traffic.",
+            "causes": []
+          },
+          {
+            "id": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "state": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "causes": [
+              "89236dfd-cfa6-44d5-aaae-5b8210b24518"
+            ]
+          },
+          {
+            "id": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "state": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "causes": [
+              "b4c4b64c-5b7d-41a0-834b-edf6598f69ca"
+            ]
+          },
+          {
+            "id": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "state": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "causes": [
+              "5d053ef8-b2df-4dcc-90ef-c7399732d0c9"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "f6a16629-9d63-4602-a5e8-05ab8168c500",
+            "state": "UNAVAILABLE",
+            "affectedNodeId": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "impact": "UNKNOWN",
+            "explanation": "Delivery is unavailable. Producer buffering is unspecified.",
+            "recommendation": "Confirm durable buffering and whether publication blocks the request.",
+            "recovery": []
+          },
+          {
+            "id": "89236dfd-cfa6-44d5-aaae-5b8210b24518",
+            "state": "UNAVAILABLE",
+            "affectedNodeId": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "impact": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "recovery": []
+          },
+          {
+            "id": "b4c4b64c-5b7d-41a0-834b-edf6598f69ca",
+            "state": "UNAVAILABLE",
+            "affectedNodeId": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "impact": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "recovery": []
+          },
+          {
+            "id": "5d053ef8-b2df-4dcc-90ef-c7399732d0c9",
+            "state": "UNAVAILABLE",
+            "affectedNodeId": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "impact": "DEGRADED",
+            "explanation": "Incoming event delivery is disrupted. Consumer processing may lag.",
+            "recommendation": "Monitor consumer lag and replay retained events.",
+            "recovery": []
+          }
+        ],
+        "workflows": [],
+        "passes": 2
+      },
+      {
+        "versionId": "f03e5b6f-c300-41ae-8267-8b035b140295",
+        "applicable": true,
+        "nodes": [
+          {
+            "id": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "f6a16629-9d63-4602-a5e8-05ab8168c500"
+            ]
+          },
+          {
+            "id": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+            "state": "DEGRADED",
+            "explanation": "One of 2 replicas failed. The declared active-active setup supports failover.",
+            "recommendation": "Verify failover, remaining capacity and replica synchronization.",
+            "causes": []
+          },
+          {
+            "id": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "89236dfd-cfa6-44d5-aaae-5b8210b24518"
+            ]
+          },
+          {
+            "id": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "b4c4b64c-5b7d-41a0-834b-edf6598f69ca"
+            ]
+          },
+          {
+            "id": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "5d053ef8-b2df-4dcc-90ef-c7399732d0c9"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "id": "f6a16629-9d63-4602-a5e8-05ab8168c500",
+            "state": "DEGRADED",
+            "affectedNodeId": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "89236dfd-cfa6-44d5-aaae-5b8210b24518",
+            "state": "DEGRADED",
+            "affectedNodeId": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "b4c4b64c-5b7d-41a0-834b-edf6598f69ca",
+            "state": "DEGRADED",
+            "affectedNodeId": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "5d053ef8-b2df-4dcc-90ef-c7399732d0c9",
+            "state": "DEGRADED",
+            "affectedNodeId": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          }
+        ],
+        "workflows": [],
+        "passes": 2
+      }
+    ]
+  }
+}

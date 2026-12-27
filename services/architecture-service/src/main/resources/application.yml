@@ -1,0 +1,72 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}
+
+management:
+  otlp.metrics.export.enabled: false
+  logging.export.otlp.enabled: false
+  health.rabbit.enabled: false
+  health.redis.enabled: false
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.show-details: never
+  tracing.export.enabled: ${TRACE_EXPORT:false}
+  opentelemetry.tracing.export.otlp.endpoint: ${TRACE_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+
+spring:
+  profiles.group.platform: postgres
+  application.name: architecture-service
+  data.redis:
+    connect-timeout: 200ms
+    timeout: 200ms
+    repositories.enabled: false
+  mvc.problemdetails.enabled: true
+  jackson.deserialization.fail-on-unknown-properties: true
+  jackson.datatype.enum.fail-on-numbers-for-enums: true
+  jackson.deserialization.accept-float-as-int: false
+  jackson.mapper.allow-coercion-of-scalars: false
+
+---
+spring:
+  config.activate.on-profile: "!postgres"
+  autoconfigure.exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+---
+spring:
+  config.activate.on-profile: postgres
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.default_schema: architecture
+  flyway.clean-disabled: true
+
+---
+spring:
+  config.activate.on-profile: platform
+  rabbitmq:
+    host: ${BROKER_HOST:rabbitmq}
+    username: ${BROKER_USER}
+    password: ${BROKER_PASSWORD}
+    connection-timeout: 2s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      observation-enabled: true
+    listener:
+      simple:
+        prefetch: 1
+        default-requeue-rejected: false
+        observation-enabled: true
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 500ms
+          multiplier: 2
+          max-interval: 3s
+management.health.rabbit.enabled: true

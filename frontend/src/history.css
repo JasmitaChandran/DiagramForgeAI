@@ -1,0 +1,180 @@
+.lineage,
+.lineage :is(select, input, fieldset, article),
+.commit-summary {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.lineage .card:not(.change-canvas),
+.decision-index,
+.decision-warning {
+  padding: 20px;
+}
+.lineage .timeline {
+  padding-block: 0;
+}
+.timeline article {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.timeline article:last-child {
+  border: 0;
+}
+.timeline article:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  background: var(--line);
+  height: 100%;
+  left: 15px;
+  top: 50%;
+}
+.commit-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--accent);
+}
+.commit-summary {
+  display: grid;
+  gap: 6px;
+}
+.commit-summary code {
+  color: var(--accent);
+  font-size: 12px;
+}
+.lineage .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  white-space: normal;
+}
+.lineage .tag svg {
+  width: 13px;
+  height: 13px;
+}
+.version-pickers {
+  max-width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+.version-pickers select {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.diff-row {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.diff-row:last-child {
+  border: 0;
+}
+.diff-row summary,
+.lineage summary,
+.decision-index summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.diff-row summary b {
+  color: var(--change-color);
+}
+.diff-row pre {
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 12px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.diff-row .change-grid,
+.decision-index form,
+.decision-index article,
+.lineage fieldset > div {
+  margin-top: 12px;
+}
+.conflict-choice {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.lineage .row:has(input[type='checkbox']),
+.decision-warning label.row,
+.lineage label.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.lineage input[type='radio'] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.decision-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.decision-fields dt,
+.lineage legend {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.decision-fields dd {
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.decision-warning {
+  border-left: 4px solid #c28427;
+  overflow-wrap: anywhere;
+}
+.decision-warning article {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px;
+}
+@media (max-width: 1000px) {
+  .timeline article {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .timeline article > div:last-child {
+    grid-column: 2;
+  }
+  .version-pickers {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 675px) {
+  .decision-fields {
+    grid-template-columns: 1fr;
+  }
+  .lineage .timeline {
+    padding: 10px;
+  }
+  .timeline article {
+    gap: 8px;
+  }
+  .lineage .row.spread {
+    flex-wrap: wrap;
+  }
+}

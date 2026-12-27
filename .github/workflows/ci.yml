@@ -1,0 +1,124 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create a draft release for the selected existing vMAJOR.MINOR.PATCH tag
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Avoid metered private-repository runner usage. The same commands run locally.
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+      - name: Test services and migrations
+        run: mvn -B -ntp -Pquality clean verify -DwithDocker=true
+      - name: Build and test frontend
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Verify the static portfolio in isolation
+        working-directory: frontend
+        env:
+          VITE_GITHUB_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          npm run build:portfolio
+          npm run test:portfolio
+      - name: Validate contracts and run the isolated infrastructure suite
+        run: |
+          ./scripts/init-env.py
+          python3 -m venv .cache/checks
+          .cache/checks/bin/pip install -r scripts/requirements-test.txt
+          .cache/checks/bin/python -m openapi_spec_validator contracts/*.json
+          docker compose --profile observability --profile models config --quiet
+          docker compose -f compose.yaml -f infrastructure/compose.production.yaml --profile observability config --quiet
+          ./scripts/validate-profiles.py
+          ./scripts/inventory.py
+          ./scripts/audit-maven.py
+          (cd frontend && npm audit)
+          COVERAGE_AGENT="$HOME/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar" .cache/checks/bin/python scripts/integration.py
+          mvn -B -ntp -Pquality jacoco:report
+          ./scripts/coverage.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Start the local stack
+        run: |
+          docker compose up --build -d --wait --wait-timeout 180
+          ./scripts/smoke.py
+          ./scripts/smoke.py http://127.0.0.1:5173
+      - name: Exercise gateway and browser together
+        working-directory: frontend
+        run: npm run test:e2e -- --workers=1
+        env:
+          E2E_BASE_URL: http://127.0.0.1:5173
+      - name: Stop the ephemeral test stack
+        if: always() && hashFiles('.env') != ''
+        run: docker compose down
+
+  draft:
+    needs: verify
+    if: github.event.repository.visibility == 'public' && github.event_name == 'workflow_dispatch' && inputs.release && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check image platforms
+        run: ./scripts/check-images.py > platforms.csv
+      - name: Open draft for verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "DiagramForge AI $GITHUB_REF_NAME" \
+            --notes "Use the matching source tag and native image archive. Follow DEPLOYMENT.md." platforms.csv
+
+  package:
+    needs: draft
+    if: github.event.repository.visibility == 'public'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build native application images
+        run: |
+          ./scripts/init-env.py
+          ./scripts/release.sh "$GITHUB_REF_NAME"
+      - name: Attach native archive and checksum to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" target/releases/*.tar.gz target/releases/*.sha256

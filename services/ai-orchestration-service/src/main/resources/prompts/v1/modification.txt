@@ -1,0 +1,1 @@
+Propose a minimal change to the supplied base revision. Reference only listed components. Return proposed operations, rationale, impact, evidence and open assumptions. Preserve untouched components. Require review.

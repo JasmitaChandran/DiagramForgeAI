@@ -1,0 +1,81 @@
+.portfolio { min-height: 100dvh; color:var(--ink); background:var(--bg); }
+.portfolio header, .tools, .shelf h2, .fixture, .parts button, .portfolio nav button {
+  display:flex; align-items:center; gap:10px;
+}
+.portfolio header { min-height:66px; padding:0 max(4%, (100% - 1480px)/2); background:var(--paper); border-bottom:1px solid var(--line); }
+.brand {font-size:19px; font-weight:710; letter-spacing:-.8px}
+.brand span {color:var(--accent); margin-left:-6px}
+.label,.fixture,.state { color:var(--accent); font-size:12px; font-weight:580 }
+.label,.state { background:var(--wash); border-radius:6px; padding:4px 8px; }
+.spacer { flex:1 }
+.portfolio main {width:92%; max-width:1480px; margin:auto; padding-bottom:44px}
+.portfolio nav {display:flex; gap:24px; overflow:auto; border-bottom:1px solid var(--line)}
+.portfolio nav button { padding:18px 2px 14px; color:var(--muted); border-bottom:2px solid transparent; font-weight:550 }
+.portfolio nav button:hover,.parts button:hover {color:var(--accent)}
+.portfolio nav button[aria-current],.tools button[aria-pressed=true] { color:var(--accent); border-color:var(--accent) }
+.heading {padding:26px 0 23px}
+.heading h1 {font-size:clamp(22px,2.4vw,32px); letter-spacing:-1.1px; line-height:1.35}
+.heading p {margin-top:5px}
+.stage,.portfolio article,.portfolio main>.tools { background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:14px; overflow:hidden }
+.stage {display:grid; grid-template-columns:minmax(0,1fr) 302px; min-height:max(545px,69vh)}
+.drawing {display:flex; flex-direction:column; min-width:0}
+.diagram {position:relative; min-height:375px; flex:1}
+.tools {padding:12px 16px; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--line)}
+.tools select { box-shadow:none; border-color:transparent; font-weight:600 }
+.tools>svg {color:var(--accent)}
+.shelf {border-left:1px solid var(--line); padding:22px; display:flex; flex-direction:column; gap:12px}
+.shelf p,.shelf label {font-size:13px}
+.portfolio h2 {font-size:16px; letter-spacing:-.35px}
+.shelf hr {margin:6px 0; border-color:var(--line)}
+.parts {display:grid;gap:5px}
+.parts button {padding:6px;font-weight:530;font-size:13px;border-radius:8px;cursor:grab}
+.parts button:hover {background:var(--hover)}
+.parts button span:last-child {margin-left:auto; font-size:19px; color:var(--muted)}
+.parts .glyph-box {width:30px;height:30px}
+.parts .glyph-box svg {width:17px}
+.shelf > small:last-child {margin-top:auto}
+.fixture {margin:0 0 14px}
+.portfolio article {padding:20px; min-width:0; overflow-wrap:anywhere}
+.portfolio main>.tools {margin-bottom:14px}
+.pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.pair .diagram {height:42vh; border:1px solid var(--line); margin:16px 0; border-radius:9px;overflow:hidden}
+.portfolio blockquote {background:var(--wash); padding:16px; border-left:3px solid var(--accent); margin:14px 0; white-space:pre-line}
+.portfolio summary {color:var(--accent); margin-top:16px}
+.version-notes {margin-top:16px; display:grid; gap:10px}
+.state {margin-left:8px}
+.outcome {font-size:13px}
+.outcome p {margin-top:5px}
+.portfolio .UNAVAILABLE {--signal:var(--bad)}
+.portfolio .UNKNOWN {--signal:#9163d6}
+.portfolio :is(.modified,.DEGRADED) {--signal:#cd800e}
+.portfolio :is(.added,.OPERATIONAL) {--signal:var(--ok)}
+.portfolio .state {color:var(--signal); background:color-mix(in srgb,var(--signal) 9%,var(--paper))}
+.portfolio .react-flow__node .tile {border-color:var(--signal,var(--border)); box-shadow:0 0 0 2px var(--signal,transparent), var(--shadow)}
+.portfolio .react-flow__node.selected .tile {border-color:var(--accent); box-shadow:0 0 0 3px var(--wash)}
+@media(max-width:900px){
+ .stage,.pair {grid-template-columns:minmax(0,1fr)}
+ .shelf {border:0;border-top:1px solid var(--line)}
+ .parts {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .parts button {font-size:12px;gap:5px}
+ .portfolio nav {gap:18px}
+ .portfolio main {width:94%}
+ .portfolio header {padding:0 3%; gap:6px}
+ .brand {font-size:16px;gap:8px}
+ .label {font-size:10px;padding:4px}
+ .portfolio header a.btn {padding-inline:8px}
+ .tools {padding:10px}
+ .tools .tag {display:none}
+ .minimap {display:none}
+ .pair .diagram {min-height:270px}
+ .version-notes .row {flex-wrap:wrap}
+}
+.portfolio .minimap {display:none}
+@media (max-width:600px) {
+ .portfolio nav { gap:0; justify-content:space-between }
+ .portfolio nav button { flex-direction:column; gap:4px; font-size:11px; padding-block:12px }
+ .drawing .tools>svg, .drawing .tools .btn svg, .drawing .tools .spacer {display:none}
+ .drawing .tools {gap:2px; flex-wrap:nowrap}
+ .drawing .tools select {flex:1; max-width:56%; padding:8px 3px}
+ .drawing .tools .btn {padding:0 7px}
+ .drawing .tools .icon-btn {width:29px}
+}

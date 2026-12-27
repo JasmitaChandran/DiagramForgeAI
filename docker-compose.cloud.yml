@@ -1,0 +1,96 @@
+# Overlay for a single ARM64 host. Only the loopback web listener is published.
+x-logging: &logging
+  driver: local
+  options: {max-size: "8m", max-file: "3", compress: "true"}
+x-runtime: &runtime
+  cpuset: "0,1"
+  restart: unless-stopped
+  logging: *logging
+  stop_grace_period: 45s
+x-servlet: &servlet
+  SERVER_TOMCAT_THREADS_MAX: 24
+  SERVER_TOMCAT_THREADS_MIN_SPARE: 2
+  SERVER_TOMCAT_MAX_CONNECTIONS: 96
+  SERVER_TOMCAT_ACCEPT_COUNT: 32
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 1
+  SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: 4000
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms64m -Xmx224m -XX:MaxDirectMemorySize=64m -Xss512k -XX:+ExitOnOutOfMemoryError"
+services:
+  api-gateway:
+    <<: *runtime
+    image: diagramforge/api-gateway:${DF_RELEASE:-dev}
+    ports: !reset []
+    mem_limit: 384m
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Xms48m -Xmx176m -XX:MaxDirectMemorySize=64m -Xss512k -Dreactor.netty.ioWorkerCount=2 -XX:+ExitOnOutOfMemoryError"
+      CORS_ORIGINS: ${DF_ORIGIN:-http://127.0.0.1:5173}
+  architecture-service:
+    <<: *runtime
+    image: diagramforge/architecture-service:${DF_RELEASE:-dev}
+    environment:
+      <<: *servlet
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+  ai-orchestration-service:
+    <<: *runtime
+    image: diagramforge/ai-orchestration-service:${DF_RELEASE:-dev}
+    environment:
+      <<: *servlet
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 5
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_THREADS: 2
+      GENERATION_CAPACITY: 2
+      GENERATION_CONTEXT: 6144
+      GENERATION_TIMEOUT_SECONDS: 120
+      GENERATION_ENABLED: ${DF_INFERENCE:-false}
+      GENERATION_MODEL: ${DF_MODEL:-qwen3:4b-instruct}
+      GENERATION_FALLBACK: ${DF_MODEL:-qwen3:4b-instruct}
+  knowledge-service:
+    <<: *runtime
+    image: diagramforge/knowledge-service:${DF_RELEASE:-dev}
+    mem_limit: 576m
+    environment:
+      <<: *servlet
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 4
+      OLLAMA_THREADS: 2
+      EMBEDDINGS_ENABLED: ${DF_INFERENCE:-false}
+  frontend:
+    <<: *runtime
+    image: diagramforge/frontend:${DF_RELEASE:-dev}
+    ports: !override ["127.0.0.1:5173:8080"]
+  postgres:
+    <<: *runtime
+    shm_size: 128m
+    command: [postgres, -c, shared_buffers=128MB, -c, effective_cache_size=384MB, -c, work_mem=2MB, -c, maintenance_work_mem=32MB, -c, max_connections=32, -c, max_parallel_workers_per_gather=0, -c, max_wal_size=512MB, -c, temp_file_limit=65536]
+  db-init:
+    cpuset: "0,1"
+    logging: *logging
+  rabbitmq:
+    <<: *runtime
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +sbwt none +sbwtdcpu none +sbwtdio none"
+    volumes:
+      - ./infrastructure/cloud/limits.conf:/etc/rabbitmq/conf.d/30-limits.conf:ro
+  valkey:
+    <<: *runtime
+  audit-cache:
+    <<: *runtime
+  ollama:
+    <<: *runtime
+    mem_limit: 4608m
+    environment:
+      OLLAMA_KEEP_ALIVE: 2m
+      OLLAMA_CONTEXT_LENGTH: 6144
+      OLLAMA_MAX_QUEUE: 2
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+  grafana:
+    ports: !reset []
+  prometheus:
+    ports: !reset []
+volumes:
+  postgres-data:
+    name: ${COMPOSE_PROJECT_NAME}-${DF_DATA:-primary}-postgres
+  rabbit-data:
+    name: ${COMPOSE_PROJECT_NAME}-${DF_DATA:-primary}-rabbit
+  valkey-data:
+    name: ${COMPOSE_PROJECT_NAME}-${DF_DATA:-primary}-valkey

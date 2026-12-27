@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+
+test('inspects the live gateway and each routed service', async ({ page }) => {
+  await page.goto('/#/platform')
+  await expect(page.getByText(/4 services .* 4 online/)).toBeVisible({ timeout: 15_000 })
+  const canvas = page.locator('.canvas')
+  await expect(canvas.getByRole('button', { name: /API Gateway/ })).toBeVisible()
+  await expect(canvas.locator('.react-flow__edge')).toHaveCount(3)
+  await page.screenshot({ path: 'test-results/platform.png' })
+  await canvas.getByRole('button', { name: /Knowledge/ }).click()
+  await expect(page.getByRole('complementary').getByText('/api/v1/knowledge/status')).toBeVisible()
+  await page.getByRole('button', { name: 'Endpoints' }).click()
+  await page.getByRole('button', { name: /AI Orchestration/ }).click()
+  await expect(page.getByRole('heading', { name: 'AI Orchestration' })).toBeVisible()
+  await page.getByRole('button', { name: 'Service map' }).click()
+  await expect(canvas.getByRole('button', { name: /AI Orchestration/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('handles an unavailable dependency and recovers on refresh on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/v1/ai/status', route => route.fulfill({ status: 503 }))
+  await page.goto('/#/platform')
+  await expect(page.getByText(/4 services .* 3 online/)).toBeVisible()
+  await expect(page.locator('.canvas').getByText('Unreachable')).toBeVisible()
+  await page.screenshot({ path: 'test-results/mobile.png', fullPage: true })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.unroute('**/api/v1/ai/status')
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await expect(page.getByText(/4 services .* 4 online/)).toBeVisible()
+})

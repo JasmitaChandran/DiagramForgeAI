@@ -1,0 +1,33 @@
+{
+  "risk": "A persistent failure can exhaust the delivery attempts and leave a message undelivered.",
+  "calls": [
+    {
+      "stage": "modification",
+      "attempt": 1,
+      "latencyMs": 1099,
+      "inputTokens": 327,
+      "outputTokens": 23
+    }
+  ],
+  "model": "qwen3:4b-instruct",
+  "target": {
+    "retry": {
+      "backoffMs": 1000,
+      "maxAttempts": 4
+    },
+    "brokers": [
+      "0bc18778-bb58-48dd-870d-519012b9e838"
+    ],
+    "revision": 0,
+    "asyncLinks": 2,
+    "architectureId": "a28f2d0c-b85a-483b-82c9-123a4eebd441"
+  },
+  "evidence": {
+    "id": "bf2b726d-07ed-43aa-8f69-da9497b0afbf",
+    "chunkId": "52e9b6b1-c336-352b-b974-3ffd31d283d3",
+    "documentId": "42975fc2-c116-47f9-9cec-0bab9ce17ca9",
+    "documentRevision": "1"
+  },
+  "promptVersion": "v2",
+  "recommendation": "Route undeliverable messages to a monitored dead-letter queue."
+}

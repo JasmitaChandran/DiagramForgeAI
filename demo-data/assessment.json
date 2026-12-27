@@ -1,0 +1,1056 @@
+{
+  "audit": {
+    "versionId": "6de538d8-cd4f-4933-b53e-22db5eda1204",
+    "settings": {
+      "style": "UNSPECIFIED",
+      "maxFanOut": 5,
+      "chainLength": 3,
+      "fragmentCount": 4,
+      "weights": {}
+    },
+    "overall": {
+      "score": 82,
+      "coverage": 42,
+      "applicableRules": 11,
+      "assessedChecks": 17,
+      "unknownChecks": 22
+    },
+    "categories": {
+      "RELIABILITY": {
+        "score": 22,
+        "coverage": 26,
+        "applicableRules": 4,
+        "assessedChecks": 3,
+        "unknownChecks": 12
+      },
+      "SECURITY": {
+        "score": 100,
+        "coverage": 7,
+        "applicableRules": 2,
+        "assessedChecks": 1,
+        "unknownChecks": 7
+      },
+      "SCALABILITY": {
+        "score": 100,
+        "coverage": 100,
+        "applicableRules": 1,
+        "assessedChecks": 3,
+        "unknownChecks": 0
+      },
+      "MAINTAINABILITY": {
+        "score": 100,
+        "coverage": 100,
+        "applicableRules": 1,
+        "assessedChecks": 7,
+        "unknownChecks": 0
+      },
+      "COUPLING": {
+        "score": 100,
+        "coverage": 100,
+        "applicableRules": 2,
+        "assessedChecks": 3,
+        "unknownChecks": 0
+      },
+      "OBSERVABILITY": {
+        "score": null,
+        "coverage": 0,
+        "applicableRules": 1,
+        "assessedChecks": 0,
+        "unknownChecks": 3
+      }
+    },
+    "results": [
+      {
+        "rule": {
+          "id": "SYNC_CYCLE",
+          "name": "Synchronous cycles",
+          "description": "Find strongly connected groups of blocking service calls, including self loops.",
+          "severity": "HIGH",
+          "category": "COUPLING",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 9,
+          "recommendation": "Check call direction and move a nonessential step to an event or separate coordinator."
+        },
+        "weight": 9,
+        "status": "PASS",
+        "passed": 2,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "SHARED_DB",
+          "name": "Shared database access",
+          "description": "Identify multiple microservices connected to the same logical database.",
+          "severity": "MEDIUM",
+          "category": "COUPLING",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 6,
+          "recommendation": "Confirm schema and write ownership. A reporting replica or isolated schemas may justify shared access."
+        },
+        "weight": 6,
+        "status": "PASS",
+        "passed": 1,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "SINGLE_POINT",
+          "name": "Single points of failure",
+          "description": "Inspect required dependencies and gateways for an explicit single instance or lack of redundancy.",
+          "severity": "HIGH",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 10,
+          "recommendation": "Check availability needs and independent failure domains. Model tested failover where warranted."
+        },
+        "weight": 10,
+        "status": "UNKNOWN",
+        "passed": 1,
+        "reviews": 0,
+        "unknown": 5,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856"
+            ],
+            "edges": [],
+            "explanation": "Replica count or failover mode is unspecified."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2"
+            ],
+            "edges": [],
+            "explanation": "Replica count or failover mode is unspecified."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1"
+            ],
+            "edges": [],
+            "explanation": "Replica count or failover mode is unspecified."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [],
+            "explanation": "Replica count or failover mode is unspecified."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "ad52fd8b-b091-4fac-aae7-4b50c6323eb4"
+            ],
+            "edges": [],
+            "explanation": "Replica count or failover mode is unspecified."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "ENTRY_AUTH",
+          "name": "Entry point authentication",
+          "description": "Review gateways, client-facing services and declared entry points. Public routes can be intentional.",
+          "severity": "HIGH",
+          "category": "SECURITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 10,
+          "recommendation": "Record authentication at the trusted boundary, or explicitly document intended public access."
+        },
+        "weight": 10,
+        "status": "UNKNOWN",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 1,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856"
+            ],
+            "edges": [],
+            "explanation": "Entry point authentication and public-access intent are unspecified."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "TIMEOUT",
+          "name": "Missing timeouts",
+          "description": "Check blocking calls for a finite time budget.",
+          "severity": "HIGH",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 8,
+          "recommendation": "Record a deadline that fits the upstream budget. Include transport defaults if relied on."
+        },
+        "weight": 8,
+        "status": "UNKNOWN",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 5,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "fd8aa20f-00fe-475a-a475-66580a07cd88",
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856"
+            ],
+            "edges": [
+              "e2f42120-50c5-485a-af7c-f18df225e954"
+            ],
+            "explanation": "No timeout value is recorded. A transport default may exist."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+              "6110f387-5174-4929-b0a0-967a024400f2"
+            ],
+            "edges": [
+              "db7db2dd-8819-4a79-83f5-c7ccf9190e58"
+            ],
+            "explanation": "No timeout value is recorded. A transport default may exist."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+              "036e0265-be1c-4d87-b285-8d831faafba1"
+            ],
+            "edges": [
+              "d4d1b8fb-d9be-4951-b7df-61d7831cbe83"
+            ],
+            "explanation": "No timeout value is recorded. A transport default may exist."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2",
+              "88733a3c-9e91-40d5-bc80-2c46608c84e7"
+            ],
+            "edges": [
+              "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7"
+            ],
+            "explanation": "No timeout value is recorded. A transport default may exist."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1",
+              "ad52fd8b-b091-4fac-aae7-4b50c6323eb4"
+            ],
+            "edges": [
+              "738d899a-1d8d-4162-9c98-1e80d8099f75"
+            ],
+            "explanation": "No timeout value is recorded. A transport default may exist."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "RETRY",
+          "name": "Missing retry policies",
+          "description": "Review recovery on required idempotent calls and asynchronous delivery.",
+          "severity": "MEDIUM",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 5,
+          "recommendation": "Consider bounded retries with backoff for transient errors when replay is safe. Check for retries at other layers."
+        },
+        "weight": 5,
+        "status": "UNKNOWN",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 2,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "561af42c-ce07-4b5f-a1d9-a8c574dbb57e"
+            ],
+            "explanation": "Retry policy is missing from this model."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "8079d5ce-b117-4325-8b07-596e1b105897"
+            ],
+            "explanation": "Retry policy is missing from this model."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "REPLAY",
+          "name": "Unsafe retries",
+          "description": "Check replay safety when more than one attempt is possible.",
+          "severity": "HIGH",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 9,
+          "recommendation": "Use idempotency keys or deduplication, or disable automatic replay of non-idempotent operations."
+        },
+        "weight": 9,
+        "status": "NOT_APPLICABLE",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "DLQ",
+          "name": "Dead-letter handling",
+          "description": "Check required asynchronous links for isolation of failed deliveries.",
+          "severity": "MEDIUM",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 6,
+          "recommendation": "Record a dead-letter queue or verify another recovery mechanism for poison messages."
+        },
+        "weight": 6,
+        "status": "REVIEW",
+        "passed": 0,
+        "reviews": 2,
+        "unknown": 0,
+        "findings": [
+          {
+            "status": "REVIEW",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "561af42c-ce07-4b5f-a1d9-a8c574dbb57e"
+            ],
+            "explanation": "No dead-letter path is modeled for required delivery. Check broker-level policies."
+          },
+          {
+            "status": "REVIEW",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "8079d5ce-b117-4325-8b07-596e1b105897"
+            ],
+            "explanation": "No dead-letter path is modeled for required delivery. Check broker-level policies."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "SYNC_CHAIN",
+          "name": "Critical synchronous chains",
+          "description": "Find the longest chain of required high or critical synchronous calls across distinct tiers.",
+          "severity": "HIGH",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 8,
+          "recommendation": "Check the cumulative latency and timeout budget. Consider decoupling independent work."
+        },
+        "weight": 8,
+        "status": "NOT_APPLICABLE",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "FAN_OUT",
+          "name": "Service coupling",
+          "description": "Count distinct outbound dependencies per application service.",
+          "severity": "MEDIUM",
+          "category": "SCALABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 6,
+          "recommendation": "Check connection pool size and fan-out concurrency. Aggregation services may have a higher limit."
+        },
+        "weight": 6,
+        "status": "PASS",
+        "passed": 3,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "FALLBACK",
+          "name": "Fallback behavior",
+          "description": "Check critical required blocking calls for explicit degradation or fallback.",
+          "severity": "MEDIUM",
+          "category": "RELIABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 5,
+          "recommendation": "Consider a safe degraded mode. Keep fail-closed behavior for security-sensitive operations."
+        },
+        "weight": 5,
+        "status": "NOT_APPLICABLE",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "TELEMETRY",
+          "name": "Observability metadata",
+          "description": "Check application components for a declared observability policy.",
+          "severity": "MEDIUM",
+          "category": "OBSERVABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 6,
+          "recommendation": "Record whether telemetry is enabled and verify correlation, error rates and alerts."
+        },
+        "weight": 6,
+        "status": "UNKNOWN",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 3,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856"
+            ],
+            "edges": [],
+            "explanation": "Observability metadata is missing or unrecognized."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2"
+            ],
+            "edges": [],
+            "explanation": "Observability metadata is missing or unrecognized."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1"
+            ],
+            "edges": [],
+            "explanation": "Observability metadata is missing or unrecognized."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "TRANSPORT",
+          "name": "Transport protection",
+          "description": "Use explicit encryption metadata or an unambiguous secure protocol.",
+          "severity": "HIGH",
+          "category": "SECURITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 9,
+          "recommendation": "Check the complete trust boundary and record transport protection, including service mesh encryption."
+        },
+        "weight": 9,
+        "status": "UNKNOWN",
+        "passed": 1,
+        "reviews": 0,
+        "unknown": 6,
+        "findings": [
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+              "6110f387-5174-4929-b0a0-967a024400f2"
+            ],
+            "edges": [
+              "db7db2dd-8819-4a79-83f5-c7ccf9190e58"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+              "036e0265-be1c-4d87-b285-8d831faafba1"
+            ],
+            "edges": [
+              "d4d1b8fb-d9be-4951-b7df-61d7831cbe83"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2",
+              "88733a3c-9e91-40d5-bc80-2c46608c84e7"
+            ],
+            "edges": [
+              "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "6110f387-5174-4929-b0a0-967a024400f2",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "561af42c-ce07-4b5f-a1d9-a8c574dbb57e"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1",
+              "7d53e2f8-e725-4571-99a2-223b2a988cf6"
+            ],
+            "edges": [
+              "8079d5ce-b117-4325-8b07-596e1b105897"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          },
+          {
+            "status": "UNKNOWN",
+            "nodes": [
+              "036e0265-be1c-4d87-b285-8d831faafba1",
+              "ad52fd8b-b091-4fac-aae7-4b50c6323eb4"
+            ],
+            "edges": [
+              "738d899a-1d8d-4162-9c98-1e80d8099f75"
+            ],
+            "explanation": "The protocol alone does not establish encryption."
+          }
+        ]
+      },
+      {
+        "rule": {
+          "id": "FRAGMENTS",
+          "name": "Service fragmentation",
+          "description": "Look for several microservices with a single responsibility and a single synchronous neighbor.",
+          "severity": "LOW",
+          "category": "MAINTAINABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 4,
+          "recommendation": "Compare change cadence, team ownership and scaling needs before consolidating small services."
+        },
+        "weight": 4,
+        "status": "NOT_APPLICABLE",
+        "passed": 0,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      },
+      {
+        "rule": {
+          "id": "ISOLATION",
+          "name": "Isolated components",
+          "description": "Check nodes for incident connections to other components.",
+          "severity": "LOW",
+          "category": "MAINTAINABILITY",
+          "styles": [
+            "UNSPECIFIED",
+            "MICROSERVICES",
+            "MONOLITH",
+            "MODULAR_MONOLITH",
+            "EVENT_DRIVEN",
+            "LAYERED",
+            "HEXAGONAL",
+            "SERVERLESS"
+          ],
+          "version": "1.0",
+          "defaultWeight": 3,
+          "recommendation": "Document independent components or add omitted links. Separate subsystems may be intentional."
+        },
+        "weight": 3,
+        "status": "PASS",
+        "passed": 7,
+        "reviews": 0,
+        "unknown": 0,
+        "findings": []
+      }
+    ],
+    "formula": "For each applicable rule, divide its weight equally among its checks. Score = 100 × passing weight / assessed weight. Coverage = 100 × assessed weight / applicable weight. Unknown checks only count toward applicable weight. Disabled and inapplicable rules are excluded. No assessed weight means no score. Round once to whole percentages."
+  },
+  "simulation": {
+    "scenario": {
+      "kind": "DATABASE_OUTAGE",
+      "targetId": "88733a3c-9e91-40d5-bc80-2c46608c84e7",
+      "scope": "REPLICA",
+      "addedLatencyMs": null
+    },
+    "runs": [
+      {
+        "versionId": "6de538d8-cd4f-4933-b53e-22db5eda1204",
+        "applicable": true,
+        "nodes": [
+          {
+            "id": "fd8aa20f-00fe-475a-a475-66580a07cd88",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "e2f42120-50c5-485a-af7c-f18df225e954"
+            ]
+          },
+          {
+            "id": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "db7db2dd-8819-4a79-83f5-c7ccf9190e58"
+            ]
+          },
+          {
+            "id": "6110f387-5174-4929-b0a0-967a024400f2",
+            "state": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "causes": [
+              "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7"
+            ]
+          },
+          {
+            "id": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          },
+          {
+            "id": "88733a3c-9e91-40d5-bc80-2c46608c84e7",
+            "state": "DEGRADED",
+            "explanation": "One of 2 replicas failed. The declared active-passive setup supports failover.",
+            "recommendation": "Verify failover, remaining capacity and replica synchronization.",
+            "causes": []
+          },
+          {
+            "id": "7d53e2f8-e725-4571-99a2-223b2a988cf6",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          },
+          {
+            "id": "ad52fd8b-b091-4fac-aae7-4b50c6323eb4",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          }
+        ],
+        "edges": [
+          {
+            "id": "e2f42120-50c5-485a-af7c-f18df225e954",
+            "state": "DEGRADED",
+            "affectedNodeId": "fd8aa20f-00fe-475a-a475-66580a07cd88",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "db7db2dd-8819-4a79-83f5-c7ccf9190e58",
+            "state": "DEGRADED",
+            "affectedNodeId": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "d4d1b8fb-d9be-4951-b7df-61d7831cbe83",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7",
+            "state": "DEGRADED",
+            "affectedNodeId": "6110f387-5174-4929-b0a0-967a024400f2",
+            "impact": "DEGRADED",
+            "explanation": "The dependency still serves requests with reduced performance.",
+            "recommendation": "Monitor latency and capacity against the caller budget.",
+            "recovery": []
+          },
+          {
+            "id": "561af42c-ce07-4b5f-a1d9-a8c574dbb57e",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "6110f387-5174-4929-b0a0-967a024400f2",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "8079d5ce-b117-4325-8b07-596e1b105897",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "738d899a-1d8d-4162-9c98-1e80d8099f75",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          }
+        ],
+        "workflows": [
+          {
+            "name": "Checkout",
+            "state": "DEGRADED",
+            "elements": [
+              "88733a3c-9e91-40d5-bc80-2c46608c84e7"
+            ]
+          }
+        ],
+        "passes": 4
+      },
+      {
+        "versionId": "692b357b-9965-4225-ad65-64348e0d3fd7",
+        "applicable": true,
+        "nodes": [
+          {
+            "id": "fd8aa20f-00fe-475a-a475-66580a07cd88",
+            "state": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "causes": [
+              "e2f42120-50c5-485a-af7c-f18df225e954"
+            ]
+          },
+          {
+            "id": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "state": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "causes": [
+              "db7db2dd-8819-4a79-83f5-c7ccf9190e58"
+            ]
+          },
+          {
+            "id": "6110f387-5174-4929-b0a0-967a024400f2",
+            "state": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "causes": [
+              "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7"
+            ]
+          },
+          {
+            "id": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          },
+          {
+            "id": "88733a3c-9e91-40d5-bc80-2c46608c84e7",
+            "state": "UNKNOWN",
+            "explanation": "The model cannot establish whether another replica can take over.",
+            "recommendation": "Declare replica count and redundant routing or failover mode.",
+            "causes": []
+          },
+          {
+            "id": "7d53e2f8-e725-4571-99a2-223b2a988cf6",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          },
+          {
+            "id": "ad52fd8b-b091-4fac-aae7-4b50c6323eb4",
+            "state": "OPERATIONAL",
+            "explanation": "No modeled path propagates this disruption here.",
+            "recommendation": "",
+            "causes": []
+          }
+        ],
+        "edges": [
+          {
+            "id": "e2f42120-50c5-485a-af7c-f18df225e954",
+            "state": "UNKNOWN",
+            "affectedNodeId": "fd8aa20f-00fe-475a-a475-66580a07cd88",
+            "impact": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "recovery": []
+          },
+          {
+            "id": "db7db2dd-8819-4a79-83f5-c7ccf9190e58",
+            "state": "UNKNOWN",
+            "affectedNodeId": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "impact": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "recovery": []
+          },
+          {
+            "id": "d4d1b8fb-d9be-4951-b7df-61d7831cbe83",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "3579db76-cb6e-41c6-b0bc-5fef64d90856",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "49523108-d89a-4ce7-a7c0-d4bf0f2bf6a7",
+            "state": "UNKNOWN",
+            "affectedNodeId": "6110f387-5174-4929-b0a0-967a024400f2",
+            "impact": "UNKNOWN",
+            "explanation": "The dependency or its alternate path has uncertain availability.",
+            "recommendation": "Verify the dependency budget and alternative capacity.",
+            "recovery": []
+          },
+          {
+            "id": "561af42c-ce07-4b5f-a1d9-a8c574dbb57e",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "6110f387-5174-4929-b0a0-967a024400f2",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "8079d5ce-b117-4325-8b07-596e1b105897",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          },
+          {
+            "id": "738d899a-1d8d-4162-9c98-1e80d8099f75",
+            "state": "OPERATIONAL",
+            "affectedNodeId": "036e0265-be1c-4d87-b285-8d831faafba1",
+            "impact": "OPERATIONAL",
+            "explanation": "No disruption reaches this path.",
+            "recommendation": "",
+            "recovery": []
+          }
+        ],
+        "workflows": [],
+        "passes": 4
+      }
+    ]
+  },
+  "interpretations": [
+    {
+      "calls": [
+        {
+          "stage": "explanation",
+          "attempt": 1,
+          "latencyMs": 2100,
+          "inputTokens": 260,
+          "outputTokens": 53
+        }
+      ],
+      "model": "qwen3:4b-instruct",
+      "advice": {
+        "explanation": "Could messages that fail delivery be permanently lost if no dead-letter queue is defined or another recovery mechanism is in place?",
+        "improvement": "Verify that the broker has a configured dead-letter queue or an alternative recovery mechanism for failed messages."
+      },
+      "source": {
+        "node": "6110f387-5174-4929-b0a0-967a024400f2",
+        "finding": {
+          "reason": "No dead-letter path is modeled for required delivery. Check broker-level policies.",
+          "status": "REVIEW",
+          "subject": "Dead-letter handling",
+          "recommendation": "Record a dead-letter queue or verify another recovery mechanism for poison messages."
+        },
+        "versionId": "6de538d8-cd4f-4933-b53e-22db5eda1204"
+      },
+      "promptVersion": "v4"
+    },
+    {
+      "calls": [
+        {
+          "stage": "explanation",
+          "attempt": 1,
+          "latencyMs": 1397,
+          "inputTokens": 259,
+          "outputTokens": 47
+        }
+      ],
+      "model": "qwen3:4b-instruct",
+      "advice": {
+        "explanation": "Could the database continue to serve requests if the failed replica is not properly replaced or synchronized?",
+        "improvement": "Check that the remaining replica is fully synchronized and capable of handling all read and write operations."
+      },
+      "source": {
+        "node": "88733a3c-9e91-40d5-bc80-2c46608c84e7",
+        "finding": {
+          "reason": "One of 2 replicas failed. The declared active-passive setup supports failover.",
+          "status": "DEGRADED",
+          "subject": "DATABASE_OUTAGE",
+          "recommendation": "Verify failover, remaining capacity and replica synchronization."
+        },
+        "versionId": "6de538d8-cd4f-4933-b53e-22db5eda1204"
+      },
+      "promptVersion": "v4"
+    }
+  ]
+}

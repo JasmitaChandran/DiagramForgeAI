@@ -1,0 +1,272 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`version-bound documentation > preserves IDs and original graph in JSON and escapes every rendered text boundary 1`] = `
+"%% Architecture version 10000000-0000-4000-8000-000000000001
+flowchart LR
+  n0["Checkout"]
+  n1["Events"]
+  n0 -.-> |AMQP| n1
+"
+`;
+
+exports[`version-bound documentation > preserves IDs and original graph in JSON and escapes every rendered text boundary 2`] = `
+"@startuml
+left to right direction
+title Architecture version 10000000-0000-4000-8000-000000000001
+component "Checkout" as N0
+component "Events" as N1
+N0 ..> N1 : AMQP
+@enduml
+"
+`;
+
+exports[`version-bound documentation > snapshots the selected version and evidence without pulling facts forward or backward 1`] = `
+[
+  {
+    "lines": [
+      "Order processing",
+      "2 components · 1 directed connections",
+      "Proposed workflow · Send order",
+      "Step 1 · Publish · Checkout → Events · AMQP · Event Driven · assumed 120 ms",
+    ],
+    "name": "System overview",
+  },
+  {
+    "lines": [
+      "Submit an order",
+    ],
+    "name": "Functional requirements",
+  },
+  {
+    "lines": [
+      "Handle failed delivery",
+    ],
+    "name": "Non-functional requirements",
+  },
+  {
+    "lines": [
+      "Directed connections in the saved design. Dashed connections denote asynchronous or event-driven interactions.",
+    ],
+    "name": "System architecture diagram",
+  },
+  {
+    "lines": [
+      "Checkout · Microservice",
+      "Checkout · Submit order",
+      "Events · Message Broker",
+      "Events · No responsibilities recorded.",
+    ],
+    "name": "Component responsibilities",
+  },
+  {
+    "lines": [
+      "Checkout · Java",
+      "Events · RabbitMQ",
+    ],
+    "name": "Technology stack",
+  },
+  {
+    "lines": [
+      "Checkout → Events · AMQP · Event Driven · Required",
+    ],
+    "name": "Communication protocols",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Database ownership",
+  },
+  {
+    "lines": [
+      "Routes and operation contracts require separate source evidence. The saved graph records these interactions.",
+    ],
+    "name": "API interaction summary",
+  },
+  {
+    "lines": [
+      "Checkout → Events · AMQP · failure handling Dead Letter · dead-letter queue order-errors",
+    ],
+    "name": "Asynchronous messaging design",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Security considerations",
+  },
+  {
+    "lines": [
+      "Checkout → Events · AMQP · failure handling Dead Letter · dead-letter queue order-errors",
+      "Simulated Network Timeout · Checkout → Events · AMQP · Component",
+      "Checkout → Events · AMQP · Unavailable · Delivery unavailable.",
+    ],
+    "name": "Reliability and failure handling",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Scalability considerations",
+  },
+  {
+    "lines": [
+      "Separate delivery · accepted",
+      "Rationale · Queue submissions",
+      "Components · Checkout, Events",
+    ],
+    "name": "Architectural Decision Records",
+  },
+  {
+    "lines": [
+      "The graph and assessments describe a proposed design. Production behavior requires runtime evidence.",
+      "Audit findings unavailable.",
+    ],
+    "name": "Known limitations and risks",
+  },
+  {
+    "lines": [
+      "2026-12-17T00:00:00Z · Saved version · 10000000-0000-4000-8000-000000000001",
+    ],
+    "name": "Version history",
+  },
+  {
+    "lines": [
+      "Retrieved evidence · review applicability · doc · revision 3 · chunk chunk",
+      "Delivery design · Messaging · Queue submissions.",
+    ],
+    "name": "Technical source citations",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "AI-assisted commentary",
+  },
+]
+`;
+
+exports[`version-bound documentation > snapshots the selected version and evidence without pulling facts forward or backward 2`] = `
+[
+  {
+    "lines": [
+      "Order processing",
+      "2 components · 1 directed connections",
+      "Proposed workflow · Future action",
+    ],
+    "name": "System overview",
+  },
+  {
+    "lines": [
+      "Submit an order",
+    ],
+    "name": "Functional requirements",
+  },
+  {
+    "lines": [
+      "Handle failed delivery",
+    ],
+    "name": "Non-functional requirements",
+  },
+  {
+    "lines": [
+      "Directed connections in the saved design. Dashed connections denote asynchronous or event-driven interactions.",
+    ],
+    "name": "System architecture diagram",
+  },
+  {
+    "lines": [
+      "Order API · Microservice",
+      "Order API · Submit order",
+      "Events · Message Broker",
+      "Events · No responsibilities recorded.",
+    ],
+    "name": "Component responsibilities",
+  },
+  {
+    "lines": [
+      "Order API · Java",
+      "Events · RabbitMQ",
+    ],
+    "name": "Technology stack",
+  },
+  {
+    "lines": [
+      "Order API → Events · AMQP · Event Driven · Required",
+    ],
+    "name": "Communication protocols",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Database ownership",
+  },
+  {
+    "lines": [
+      "Routes and operation contracts require separate source evidence. The saved graph records these interactions.",
+    ],
+    "name": "API interaction summary",
+  },
+  {
+    "lines": [
+      "Order API → Events · AMQP · failure handling Dead Letter · dead-letter queue order-errors",
+    ],
+    "name": "Asynchronous messaging design",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Security considerations",
+  },
+  {
+    "lines": [
+      "Order API → Events · AMQP · failure handling Dead Letter · dead-letter queue order-errors",
+      "No failure scenario included.",
+    ],
+    "name": "Reliability and failure handling",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "Scalability considerations",
+  },
+  {
+    "lines": [
+      "Separate delivery · accepted",
+      "Rationale · Queue submissions",
+      "Components · Order API, Events",
+    ],
+    "name": "Architectural Decision Records",
+  },
+  {
+    "lines": [
+      "The graph and assessments describe a proposed design. Production behavior requires runtime evidence.",
+      "Audit findings unavailable.",
+    ],
+    "name": "Known limitations and risks",
+  },
+  {
+    "lines": [
+      "2026-12-17T00:00:00Z · Saved version · 10000000-0000-4000-8000-000000000002 · Parent 10000000-0000-4000-8000-000000000001",
+      "2026-12-17T00:00:00Z · Saved version · 10000000-0000-4000-8000-000000000001",
+    ],
+    "name": "Version history",
+  },
+  {
+    "lines": [
+      "Retrieved evidence · review applicability · doc · revision 3 · chunk chunk",
+      "Delivery design · Messaging · Queue submissions.",
+    ],
+    "name": "Technical source citations",
+  },
+  {
+    "lines": [
+      "No entries recorded for this version.",
+    ],
+    "name": "AI-assisted commentary",
+  },
+]
+`;

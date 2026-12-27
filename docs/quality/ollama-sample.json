@@ -1,0 +1,48 @@
+{
+  "withDocs": {
+    "model": "qwen3:4b-instruct",
+    "status": "RETRIEVED",
+    "mode": "HYBRID",
+    "retrievalMs": 24,
+    "sourceCount": 1,
+    "calls": [
+      {
+        "stage": "requirements",
+        "attempt": 1,
+        "latencyMs": 1440,
+        "inputTokens": 236,
+        "outputTokens": 11
+      },
+      {
+        "stage": "generation",
+        "attempt": 1,
+        "latencyMs": 11838,
+        "inputTokens": 1354,
+        "outputTokens": 409
+      }
+    ]
+  },
+  "baseline": {
+    "model": "qwen3:4b-instruct",
+    "status": "DISABLED",
+    "mode": null,
+    "retrievalMs": null,
+    "sourceCount": 0,
+    "calls": [
+      {
+        "stage": "requirements",
+        "attempt": 1,
+        "latencyMs": 444,
+        "inputTokens": 236,
+        "outputTokens": 11
+      },
+      {
+        "stage": "generation",
+        "attempt": 1,
+        "latencyMs": 16552,
+        "inputTokens": 1323,
+        "outputTokens": 577
+      }
+    ]
+  }
+}

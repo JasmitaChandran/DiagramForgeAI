@@ -1,0 +1,59 @@
+services:
+  otel-collector:
+    profiles: [observability]
+    networks: [backend]
+    image: otel/opentelemetry-collector:0.167.0@sha256:5aa3a4501ec3748a48ec7bc1558ce8803d8250f3f859cd8fbc789f3f771dac83
+    mem_limit: 160m
+    command: ["--config=/etc/otel.yaml"]
+    volumes:
+      - ./observability/otel.yaml:/etc/otel.yaml:ro
+  prometheus:
+    profiles: [observability]
+    networks: [backend, monitoring]
+    image: prom/prometheus:v3.5.5@sha256:332c2f43e7e389d74d3893b55bb02fbbd684208e681eeb604641d5d769c0fe2a
+    mem_limit: 384m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=256MB
+    volumes:
+      - prometheus-data:/prometheus
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+  container-metrics:
+    profiles: [observability]
+    networks: [monitoring]
+    image: nginx:1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5
+    user: nginx
+    mem_limit: 32m
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ./observability/stats.conf:/etc/nginx/nginx.conf:ro
+      - ./observability/stats:/metrics:ro
+  grafana:
+    profiles: [observability]
+    networks: [backend, monitoring]
+    image: grafana/grafana:13.3.3@sha256:0446304a3080a17bd1a795e37471547791d04ca3a72f40279013202e04a61e64
+    mem_limit: 384m
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Run scripts/init-env.py}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/provider.yaml:/etc/grafana/provisioning/dashboards/diagramforge.yaml:ro
+      - ./observability/dashboards:/etc/diagramforge:ro
+      - ./observability/datasource.yaml:/etc/grafana/provisioning/datasources/prometheus.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]

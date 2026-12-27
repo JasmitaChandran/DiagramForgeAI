@@ -1,0 +1,14 @@
+# Always use the unique disposable project created by scripts/integration.py.
+services:
+  ai-orchestration-service:
+    environment:
+      GENERATION_ENABLED: "false"
+      GENERATION_CAPACITY: 2
+  knowledge-service:
+    environment:
+      EMBEDDINGS_ENABLED: "false"
+  api-gateway:
+    environment:
+      AUTH_LIMIT: 10
+      REQUEST_LIMIT: 90
+      MAX_REQUEST_BYTES: 8192

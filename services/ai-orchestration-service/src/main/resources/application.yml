@@ -1,0 +1,68 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8082}
+
+management:
+  otlp.metrics.export.enabled: false
+  logging.export.otlp.enabled: false
+  health.rabbit.enabled: false
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health.show-details: never
+  tracing.export.enabled: ${TRACE_EXPORT:false}
+  opentelemetry.tracing.export.otlp.endpoint: ${TRACE_ENDPOINT:http://127.0.0.1:4318/v1/traces}
+
+spring:
+  task.scheduling.pool.size: 3
+  profiles.group.platform: postgres
+  application.name: ai-orchestration-service
+  mvc.problemdetails.enabled: true
+  jackson.deserialization.fail-on-unknown-properties: true
+  ai:
+    retry.max-attempts: 1
+    ollama:
+      base-url: ${OLLAMA_URL:http://127.0.0.1:11434}
+      init.pull-model-strategy: never
+      chat.options.model: ${GENERATION_MODEL:qwen3:4b-instruct}
+      chat.options.num-predict: 2500
+    model.embedding: none
+
+---
+spring:
+  config.activate.on-profile: "!postgres"
+  autoconfigure.exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+---
+spring:
+  config.activate.on-profile: postgres
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari.maximum-pool-size: 5
+    hikari.minimum-idle: 1
+  flyway.clean-disabled: true
+
+---
+spring:
+  config.activate.on-profile: platform
+  rabbitmq:
+    host: ${BROKER_HOST:rabbitmq}
+    username: ${BROKER_USER}
+    password: ${BROKER_PASSWORD}
+    connection-timeout: 2s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      observation-enabled: true
+    listener:
+      simple:
+        prefetch: 1
+        default-requeue-rejected: false
+        observation-enabled: true
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 500ms
+          multiplier: 2
+          max-interval: 3s
+management.health.rabbit.enabled: true

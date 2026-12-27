@@ -1,0 +1,24 @@
+{
+  "model": "qwen3:4b-instruct",
+  "semanticMs": 27,
+  "retrievalMs": 19,
+  "calls": [
+    {
+      "stage": "requirements",
+      "attempt": 1,
+      "latencyMs": 13238,
+      "inputTokens": 236,
+      "outputTokens": 11
+    },
+    {
+      "stage": "generation",
+      "attempt": 1,
+      "latencyMs": 78760,
+      "inputTokens": 1329,
+      "outputTokens": 405
+    }
+  ],
+  "wallSeconds": 94.7,
+  "nodes": 3,
+  "edges": 2
+}

@@ -1,0 +1,8 @@
+# The only published endpoint is Nginx on loopback, for a local TLS terminator.
+services:
+  api-gateway:
+    ports: !reset []
+  grafana:
+    ports: !reset []
+  prometheus:
+    ports: !reset []

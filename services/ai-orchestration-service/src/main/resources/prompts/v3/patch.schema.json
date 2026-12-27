@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "choice",
+    "source",
+    "benefit",
+    "risk",
+    "assumption"
+  ],
+  "properties": {
+    "choice": {
+      "type": "string",
+      "pattern": "^C[0-9]{1,2}$"
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 3
+    },
+    "benefit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 350
+    },
+    "risk": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 350
+    },
+    "assumption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 350
+    }
+  }
+}

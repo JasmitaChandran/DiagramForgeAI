@@ -1,0 +1,249 @@
+{
+  "uid": "df-jobs",
+  "title": "DiagramForge · Generation and retrieval",
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "20s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "tags": [
+    "DiagramForge"
+  ],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Generation worker mean · 5m",
+      "id": 1,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (instance) (rate(diagramforge_generation_seconds_sum[5m])) / sum by (instance) (rate(diagramforge_generation_seconds_count[5m]))",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Model call mean by stage · 5m",
+      "id": 2,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (stage) (rate(diagramforge_inference_seconds_sum[5m])) / sum by (stage) (rate(diagramforge_inference_seconds_count[5m]))",
+          "legendFormat": "{{stage}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Embedding batch mean · 5m",
+      "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (instance) (rate(diagramforge_embedding_seconds_sum[5m])) / sum by (instance) (rate(diagramforge_embedding_seconds_count[5m]))",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Retrieval mean by requested mode · 5m",
+      "id": 4,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (mode) (rate(diagramforge_retrieval_seconds_sum[5m])) / sum by (mode) (rate(diagramforge_retrieval_seconds_count[5m]))",
+          "legendFormat": "{{mode}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Active generation jobs including queued",
+      "id": 5,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "diagramforge_generation_active",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "All failed jobs · trailing hour",
+      "id": 6,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "diagramforge_jobs_failed_hour",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Audit cache operations per second",
+      "id": 7,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(diagramforge_audit_cache_total[5m])",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Tokens per second",
+      "id": 8,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "diagramforge"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(diagramforge_tokens_total[5m])",
+          "legendFormat": "{{direction}}"
+        }
+      ]
+    }
+  ]
+}

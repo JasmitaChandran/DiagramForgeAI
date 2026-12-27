@@ -1,0 +1,722 @@
+{
+  "proposal": {
+    "id": "6ffd5305-b02e-43f8-a192-fd9b6bde7a45",
+    "plan": {
+      "architectureId": "db818f07-7fd4-4486-85a3-46818a308149",
+      "baseVersionId": "e5f767ad-b31b-47a2-9b9a-3059309521bc",
+      "baseRevision": 0,
+      "requestedChange": "Replace RabbitMQ with Kafka.",
+      "action": "REPLACE_BROKER",
+      "targetId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+      "peerId": null,
+      "technology": "Kafka",
+      "retries": 3,
+      "expectedBenefits": [
+        "Improved scalability and fault tolerance for message brokering with Kafka's distributed architecture and high throughput."
+      ],
+      "potentialRisks": [
+        "Potential disruption during migration, increased complexity in managing consumer groups and message ordering, and possible loss of RabbitMQ-specific features like work queues."
+      ],
+      "newAssumptions": [
+        "Kafka can reliably replace RabbitMQ for asynchronous message delivery without introducing latency or compatibility issues with existing services."
+      ],
+      "supportingEvidence": [],
+      "retrievalStatus": "NO_MATCH",
+      "warnings": [],
+      "model": "qwen3:4b-instruct",
+      "promptVersion": "v5",
+      "calls": [
+        {
+          "stage": "patch",
+          "attempt": 1,
+          "latencyMs": 2661,
+          "inputTokens": 575,
+          "outputTokens": 86
+        }
+      ]
+    },
+    "operations": [
+      {
+        "id": "b1b459cd-edb0-4630-bd01-bb821229d0da",
+        "type": "UPDATE_NODE",
+        "targetId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "value": {
+          "technology": "Kafka",
+          "displayName": "Kafka",
+          "configuration": {
+            "technologyBasis": "AI_RECOMMENDATION"
+          }
+        },
+        "explanation": "Switch RabbitMQ to Kafka and retain its identifier",
+        "bundle": "core"
+      },
+      {
+        "id": "6334f28e-4ac7-48a9-886f-4258f1663b73",
+        "type": "UPDATE_EDGE",
+        "targetId": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+        "value": {
+          "protocol": "Kafka"
+        },
+        "explanation": "Migrate AMQP client to Kafka",
+        "bundle": "core"
+      },
+      {
+        "id": "b53a7664-bb21-4cc5-8fac-bc00f611d280",
+        "type": "UPDATE_EDGE",
+        "targetId": "1301ba05-4cb0-4861-add0-18051971a5f4",
+        "value": {
+          "protocol": "Kafka"
+        },
+        "explanation": "Migrate AMQP client to Kafka",
+        "bundle": "core"
+      },
+      {
+        "id": "6920f38c-5695-451f-92bd-82ffc4c56a33",
+        "type": "UPDATE_DECISION",
+        "targetId": "998145db-69ef-419a-9f67-f9a1ae0683c6",
+        "value": {
+          "status": "SUPERSEDED"
+        },
+        "explanation": "Supersede Use RabbitMQ only with explicit approval",
+        "bundle": "core"
+      },
+      {
+        "id": "d418d091-20a1-41d9-b992-2c7444757d05",
+        "type": "ADD_DECISION",
+        "targetId": "6383ba01-82ae-4336-b02a-49e714dfdac1",
+        "value": {
+          "id": "6383ba01-82ae-4336-b02a-49e714dfdac1",
+          "title": "Use Kafka for message delivery",
+          "status": "ACCEPTED",
+          "context": "Replace RabbitMQ with Kafka.",
+          "nodeIds": [
+            "f603615c-068d-4b5b-8d84-f69e48f82566"
+          ],
+          "benefits": "Improved scalability and fault tolerance for message brokering with Kafka's distributed architecture and high throughput.",
+          "decision": "Use Kafka for message delivery",
+          "rationale": "Improved scalability and fault tolerance for message brokering with Kafka's distributed architecture and high throughput.",
+          "tradeOffs": "Potential disruption during migration, increased complexity in managing consumer groups and message ordering, and possible loss of RabbitMQ-specific features like work queues.",
+          "supersedes": [
+            "998145db-69ef-419a-9f67-f9a1ae0683c6"
+          ],
+          "constraints": "Assumptions to verify: Kafka can reliably replace RabbitMQ for asynchronous message delivery without introducing latency or compatibility issues with existing services.",
+          "alternatives": "Keep the existing design"
+        },
+        "explanation": "Approve the revised decision with this change",
+        "bundle": "core"
+      }
+    ]
+  },
+  "before": {
+    "nodes": [
+      {
+        "id": "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+        "displayName": "Web App",
+        "componentType": "CLIENT",
+        "technology": "React",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "displayName": "API Gateway",
+        "componentType": "API_GATEWAY",
+        "technology": "Spring Cloud",
+        "position": {
+          "x": 260,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "displayName": "Template Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "displayName": "User Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 780,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "displayName": "Shared Database",
+        "componentType": "DATABASE",
+        "technology": "PostgreSQL",
+        "position": {
+          "x": 1040,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "displayName": "RabbitMQ",
+        "componentType": "MESSAGE_BROKER",
+        "technology": "RabbitMQ",
+        "position": {
+          "x": 1300,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "8cc71547-1b92-42a9-b082-31f1559a326f",
+        "displayName": "Email Worker",
+        "componentType": "WORKER",
+        "technology": "Java",
+        "position": {
+          "x": 1560,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "8a03e4b3-c733-45ab-a7e1-fe19e1de5874",
+        "sourceNodeId": "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+        "targetNodeId": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "4c09f902-04a7-414f-ac50-a4129d029c6b",
+        "sourceNodeId": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "targetNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "6e3abbb7-99cd-4eed-8841-9819d0cc1e07",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "1d1d6567-d99a-4209-8fd8-0b0328f0fc4e",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "54a836d5-aafc-40a8-b722-db743427941e",
+        "sourceNodeId": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "targetNodeId": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "1301ba05-4cb0-4861-add0-18051971a5f4",
+        "sourceNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "targetNodeId": "8cc71547-1b92-42a9-b082-31f1559a326f",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      }
+    ],
+    "groups": [],
+    "canvas": {
+      "viewport": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "layout": "MANUAL"
+    },
+    "decisions": [
+      {
+        "id": "7a02dc6e-48d5-452d-9717-40b6fc12a2bc",
+        "title": "Shared store",
+        "rationale": "Single source for user templates.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "f6974e8a-8890-4f5b-9cda-d3039ee55d4d"
+        ]
+      },
+      {
+        "id": "998145db-69ef-419a-9f67-f9a1ae0683c6",
+        "title": "Use RabbitMQ",
+        "rationale": "Straightforward routing and work queues.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "f603615c-068d-4b5b-8d84-f69e48f82566"
+        ],
+        "decision": "Keep RabbitMQ for notification delivery.",
+        "constraints": "Preserve work queue behavior."
+      }
+    ],
+    "proposals": []
+  },
+  "after": {
+    "nodes": [
+      {
+        "id": "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+        "displayName": "Web App",
+        "componentType": "CLIENT",
+        "technology": "React",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "displayName": "API Gateway",
+        "componentType": "API_GATEWAY",
+        "technology": "Spring Cloud",
+        "position": {
+          "x": 260,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "displayName": "Template Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 520,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "displayName": "User Service",
+        "componentType": "MICROSERVICE",
+        "technology": "Java",
+        "position": {
+          "x": 780,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "displayName": "Shared Database",
+        "componentType": "DATABASE",
+        "technology": "PostgreSQL",
+        "position": {
+          "x": 1040,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      },
+      {
+        "id": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "displayName": "Kafka",
+        "componentType": "MESSAGE_BROKER",
+        "technology": "Kafka",
+        "position": {
+          "x": 1300,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        },
+        "configuration": {
+          "technologyBasis": "AI_RECOMMENDATION"
+        }
+      },
+      {
+        "id": "8cc71547-1b92-42a9-b082-31f1559a326f",
+        "displayName": "Email Worker",
+        "componentType": "WORKER",
+        "technology": "Java",
+        "position": {
+          "x": 1560,
+          "y": 0
+        },
+        "dimensions": {
+          "width": 190,
+          "height": 72
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "8a03e4b3-c733-45ab-a7e1-fe19e1de5874",
+        "sourceNodeId": "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+        "targetNodeId": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "4c09f902-04a7-414f-ac50-a4129d029c6b",
+        "sourceNodeId": "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+        "targetNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "6e3abbb7-99cd-4eed-8841-9819d0cc1e07",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "protocol": "HTTP",
+        "communicationType": "SYNCHRONOUS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "1d1d6567-d99a-4209-8fd8-0b0328f0fc4e",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "54a836d5-aafc-40a8-b722-db743427941e",
+        "sourceNodeId": "7da0e588-d895-4ca2-96cf-945f63b8e3d7",
+        "targetNodeId": "f6974e8a-8890-4f5b-9cda-d3039ee55d4d",
+        "protocol": "SQL",
+        "communicationType": "DATABASE_ACCESS",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "protocol": "Kafka",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "1301ba05-4cb0-4861-add0-18051971a5f4",
+        "sourceNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "targetNodeId": "8cc71547-1b92-42a9-b082-31f1559a326f",
+        "protocol": "Kafka",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      }
+    ],
+    "groups": [],
+    "canvas": {
+      "viewport": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "layout": "MANUAL"
+    },
+    "decisions": [
+      {
+        "id": "7a02dc6e-48d5-452d-9717-40b6fc12a2bc",
+        "title": "Shared store",
+        "rationale": "Single source for user templates.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "f6974e8a-8890-4f5b-9cda-d3039ee55d4d"
+        ]
+      },
+      {
+        "id": "998145db-69ef-419a-9f67-f9a1ae0683c6",
+        "title": "Use RabbitMQ",
+        "rationale": "Straightforward routing and work queues.",
+        "status": "SUPERSEDED",
+        "nodeIds": [
+          "f603615c-068d-4b5b-8d84-f69e48f82566"
+        ],
+        "decision": "Keep RabbitMQ for notification delivery.",
+        "constraints": "Preserve work queue behavior."
+      },
+      {
+        "id": "6383ba01-82ae-4336-b02a-49e714dfdac1",
+        "title": "Use Kafka for message delivery",
+        "rationale": "Improved scalability and fault tolerance for message brokering with Kafka's distributed architecture and high throughput.",
+        "status": "ACCEPTED",
+        "nodeIds": [
+          "f603615c-068d-4b5b-8d84-f69e48f82566"
+        ],
+        "context": "Replace RabbitMQ with Kafka.",
+        "decision": "Use Kafka for message delivery",
+        "alternatives": "Keep the existing design",
+        "benefits": "Improved scalability and fault tolerance for message brokering with Kafka's distributed architecture and high throughput.",
+        "tradeOffs": "Potential disruption during migration, increased complexity in managing consumer groups and message ordering, and possible loss of RabbitMQ-specific features like work queues.",
+        "constraints": "Assumptions to verify: Kafka can reliably replace RabbitMQ for asynchronous message delivery without introducing latency or compatibility issues with existing services.",
+        "supersedes": [
+          "998145db-69ef-419a-9f67-f9a1ae0683c6"
+        ]
+      }
+    ],
+    "proposals": []
+  },
+  "selected": [
+    "b1b459cd-edb0-4630-bd01-bb821229d0da",
+    "6334f28e-4ac7-48a9-886f-4258f1663b73",
+    "b53a7664-bb21-4cc5-8fac-bc00f611d280",
+    "6920f38c-5695-451f-92bd-82ffc4c56a33",
+    "d418d091-20a1-41d9-b992-2c7444757d05"
+  ],
+  "impact": {
+    "direct": [
+      "f603615c-068d-4b5b-8d84-f69e48f82566",
+      "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+      "8cc71547-1b92-42a9-b082-31f1559a326f"
+    ],
+    "transitive": [
+      "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+      "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7"
+    ],
+    "paths": [
+      {
+        "version": "ORIGINAL",
+        "direction": "CALLER",
+        "nodes": [
+          "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "CALLER",
+        "nodes": [
+          "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+          "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "7da0e588-d895-4ca2-96cf-945f63b8e3d7"
+        ]
+      },
+      {
+        "version": "ORIGINAL",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "f6974e8a-8890-4f5b-9cda-d3039ee55d4d"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "CALLER",
+        "nodes": [
+          "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "CALLER",
+        "nodes": [
+          "8a80c940-b4a0-4e1b-b7f9-78314c27b5a7",
+          "b13c71fc-34f6-493a-9d2d-3171e66bba3a",
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "7da0e588-d895-4ca2-96cf-945f63b8e3d7"
+        ]
+      },
+      {
+        "version": "PROPOSED",
+        "direction": "DEPENDENCY",
+        "nodes": [
+          "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "f6974e8a-8890-4f5b-9cda-d3039ee55d4d"
+        ]
+      }
+    ],
+    "changedPaths": [
+      {
+        "edgeId": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+        "before": {
+          "id": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+          "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "targetNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+          "protocol": "AMQP",
+          "communicationType": "EVENT_DRIVEN",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "FAIL_FAST",
+          "criticality": "HIGH"
+        },
+        "after": {
+          "id": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+          "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+          "targetNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+          "protocol": "Kafka",
+          "communicationType": "EVENT_DRIVEN",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "FAIL_FAST",
+          "criticality": "HIGH"
+        }
+      },
+      {
+        "edgeId": "1301ba05-4cb0-4861-add0-18051971a5f4",
+        "before": {
+          "id": "1301ba05-4cb0-4861-add0-18051971a5f4",
+          "sourceNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+          "targetNodeId": "8cc71547-1b92-42a9-b082-31f1559a326f",
+          "protocol": "AMQP",
+          "communicationType": "EVENT_DRIVEN",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "FAIL_FAST",
+          "criticality": "HIGH"
+        },
+        "after": {
+          "id": "1301ba05-4cb0-4861-add0-18051971a5f4",
+          "sourceNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+          "targetNodeId": "8cc71547-1b92-42a9-b082-31f1559a326f",
+          "protocol": "Kafka",
+          "communicationType": "EVENT_DRIVEN",
+          "dependencyType": "REQUIRED",
+          "failureBehavior": "FAIL_FAST",
+          "criticality": "HIGH"
+        }
+      }
+    ],
+    "brokenDependencies": [
+      {
+        "id": "b8f1fc04-eb17-4872-998d-e9e7783e6c57",
+        "sourceNodeId": "0f4cc1b9-a399-4f5d-bb84-74b0e6b352d5",
+        "targetNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      },
+      {
+        "id": "1301ba05-4cb0-4861-add0-18051971a5f4",
+        "sourceNodeId": "f603615c-068d-4b5b-8d84-f69e48f82566",
+        "targetNodeId": "8cc71547-1b92-42a9-b082-31f1559a326f",
+        "protocol": "AMQP",
+        "communicationType": "EVENT_DRIVEN",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "FAIL_FAST",
+        "criticality": "HIGH"
+      }
+    ],
+    "decisions": [
+      "998145db-69ef-419a-9f67-f9a1ae0683c6",
+      "6383ba01-82ae-4336-b02a-49e714dfdac1"
+    ],
+    "infrastructure": [
+      "Kafka · MESSAGE_BROKER · Kafka"
+    ],
+    "security": [
+      "Migrate producer and consumer permissions."
+    ],
+    "reliability": [
+      "Verify acknowledgements, ordering and consumer offsets before cutover.",
+      "Check callers of removed or incompatible communication paths."
+    ]
+  },
+  "issues": [],
+  "decisionConflicts": [
+    {
+      "decisionId": "998145db-69ef-419a-9f67-f9a1ae0683c6",
+      "title": "Use RabbitMQ",
+      "explanation": "Switching to Kafka changes the broker and client protocol. Recheck routing, work queues and delivery semantics.",
+      "assumption": "Preserve work queue behavior."
+    }
+  ]
+}

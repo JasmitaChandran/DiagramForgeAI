@@ -1,0 +1,444 @@
+{
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "eventType": {
+      "enum": [
+        "ArchitectureGenerationRequested",
+        "ArchitectureGenerationCompleted",
+        "ArchitectureGenerationFailed",
+        "ArchitectureVersionCreated",
+        "DocumentUploaded",
+        "DocumentIndexed",
+        "DocumentIndexingFailed",
+        "ArchitectureAnalysisRequested",
+        "ArchitectureAnalysisCompleted",
+        "ArchitectureAnalysisFailed",
+        "ArchitectureDecisionChanged"
+      ]
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "projectId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "eventId",
+    "eventType",
+    "schemaVersion",
+    "correlationId",
+    "projectId",
+    "timestamp",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:diagramforge:events:v1",
+  "title": "DiagramForge domain events v1",
+  "oneOf": [
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureGenerationRequested"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureGenerationRequested"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureGenerationCompleted"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureGenerationCompleted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureGenerationFailed"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureGenerationFailed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureVersionCreated"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureVersionCreated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "DocumentUploaded"
+        },
+        "payload": {
+          "$ref": "#/$defs/DocumentUploaded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "DocumentIndexed"
+        },
+        "payload": {
+          "$ref": "#/$defs/DocumentIndexed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "DocumentIndexingFailed"
+        },
+        "payload": {
+          "$ref": "#/$defs/DocumentIndexingFailed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureAnalysisRequested"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureAnalysisRequested"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureAnalysisCompleted"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureAnalysisCompleted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureAnalysisFailed"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureAnalysisFailed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "eventType": {
+          "const": "ArchitectureDecisionChanged"
+        },
+        "payload": {
+          "$ref": "#/$defs/ArchitectureDecisionChanged"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ArchitectureGenerationRequested": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureGenerationCompleted": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+              },
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true
+            },
+            "edges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 300
+            }
+          },
+          "required": [
+            "nodes",
+            "edges"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "jobId",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureGenerationFailed": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z_]{1,50}$"
+        }
+      },
+      "required": [
+        "jobId",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureVersionCreated": {
+      "type": "object",
+      "properties": {
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "versionId"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentUploaded": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "documentId"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentIndexed": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "documentId"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentIndexingFailed": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z_]{1,50}$"
+        }
+      },
+      "required": [
+        "documentId",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureAnalysisRequested": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ownerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "jobId",
+        "ownerId",
+        "versionId"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureAnalysisCompleted": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "edges": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "isolated": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+              },
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "nodes",
+            "edges",
+            "isolated"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "jobId",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureAnalysisFailed": {
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z_]{1,50}$"
+        }
+      },
+      "required": [
+        "jobId",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "ArchitectureDecisionChanged": {
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "architectureId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decisionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 14006
+        }
+      },
+      "required": [
+        "ownerId",
+        "architectureId",
+        "versionId",
+        "decisionId",
+        "revision",
+        "active",
+        "title",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

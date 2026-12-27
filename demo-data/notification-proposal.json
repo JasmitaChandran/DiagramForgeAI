@@ -1,0 +1,199 @@
+{
+  "name": "Notification Management System",
+  "calls": [
+    {
+      "stage": "requirements",
+      "attempt": 1,
+      "latencyMs": 822,
+      "inputTokens": 236,
+      "outputTokens": 11
+    },
+    {
+      "stage": "generation",
+      "attempt": 1,
+      "latencyMs": 15098,
+      "inputTokens": 1196,
+      "outputTokens": 587
+    }
+  ],
+  "graph": {
+    "edges": [
+      {
+        "id": "f6a16629-9d63-4602-a5e8-05ab8168c500",
+        "protocol": "AMQP",
+        "criticality": "MEDIUM",
+        "sourceNodeId": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+        "targetNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "DEAD_LETTER",
+        "communicationType": "ASYNCHRONOUS"
+      },
+      {
+        "id": "89236dfd-cfa6-44d5-aaae-5b8210b24518",
+        "protocol": "AMQP",
+        "criticality": "MEDIUM",
+        "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+        "targetNodeId": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "DEAD_LETTER",
+        "communicationType": "ASYNCHRONOUS"
+      },
+      {
+        "id": "b4c4b64c-5b7d-41a0-834b-edf6598f69ca",
+        "protocol": "AMQP",
+        "criticality": "MEDIUM",
+        "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+        "targetNodeId": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "DEAD_LETTER",
+        "communicationType": "ASYNCHRONOUS"
+      },
+      {
+        "id": "5d053ef8-b2df-4dcc-90ef-c7399732d0c9",
+        "protocol": "AMQP",
+        "criticality": "MEDIUM",
+        "sourceNodeId": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+        "targetNodeId": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+        "dependencyType": "REQUIRED",
+        "failureBehavior": "DEAD_LETTER",
+        "communicationType": "ASYNCHRONOUS"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "38e68bf6-7dca-4d62-b4aa-287c418610e1",
+        "position": {
+          "x": 12,
+          "y": 31
+        },
+        "dimensions": {
+          "width": 224,
+          "height": 76
+        },
+        "technology": "Spring Boot",
+        "displayName": "Event Publisher",
+        "componentType": "MICROSERVICE",
+        "responsibilities": [
+          "Triggers notification events on user action"
+        ],
+        "evidenceReferences": []
+      },
+      {
+        "id": "ef506d10-1fb2-43ce-a5b0-aed25b57b3d8",
+        "position": {
+          "x": 368,
+          "y": 31
+        },
+        "dimensions": {
+          "width": 224,
+          "height": 76
+        },
+        "technology": "RabbitMQ",
+        "displayName": "Message Broker",
+        "componentType": "MESSAGE_BROKER",
+        "responsibilities": [
+          "Routes notification events to appropriate workers"
+        ],
+        "evidenceReferences": []
+      },
+      {
+        "id": "f05443b5-5065-4564-bdfb-4c7a5b2b71d3",
+        "position": {
+          "x": 724,
+          "y": 174
+        },
+        "dimensions": {
+          "width": 224,
+          "height": 76
+        },
+        "technology": "Java",
+        "displayName": "Email Worker",
+        "componentType": "WORKER",
+        "responsibilities": [
+          "Sends email notifications using SMTP"
+        ],
+        "evidenceReferences": []
+      },
+      {
+        "id": "eae2a95a-413d-483f-a6c7-ab1472fbd848",
+        "position": {
+          "x": 724,
+          "y": 336
+        },
+        "dimensions": {
+          "width": 224,
+          "height": 76
+        },
+        "technology": "Java",
+        "displayName": "SMS Worker",
+        "componentType": "WORKER",
+        "responsibilities": [
+          "Sends SMS via third-party API"
+        ],
+        "evidenceReferences": []
+      },
+      {
+        "id": "6a4c8492-213b-4cdc-b3cf-f687ac67e7be",
+        "position": {
+          "x": 724,
+          "y": 12
+        },
+        "dimensions": {
+          "width": 224,
+          "height": 76
+        },
+        "technology": "Java",
+        "displayName": "Push Worker",
+        "componentType": "WORKER",
+        "responsibilities": [
+          "Sends push notifications to mobile apps"
+        ],
+        "evidenceReferences": []
+      }
+    ],
+    "canvas": {
+      "zoom": 1,
+      "layout": "LEFT_TO_RIGHT",
+      "viewport": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "groups": [],
+    "decisions": [
+      {
+        "id": "42732682-d76b-47c7-9fb3-862a9c193e12",
+        "title": "Use event-driven architecture with message broker",
+        "status": "PROPOSED",
+        "nodeIds": [],
+        "rationale": "Enables decoupling of notification types and allows independent scaling of each channel."
+      }
+    ],
+    "proposals": []
+  },
+  "model": "qwen3:4b-instruct",
+  "risks": [
+    "Third-party SMS or push services may have rate limits or downtime"
+  ],
+  "style": "EVENT_DRIVEN",
+  "context": {
+    "status": "NO_MATCH",
+    "sources": []
+  },
+  "summary": "An event-driven system that asynchronously sends email, SMS, and push notifications via a message broker.",
+  "warnings": [],
+  "assumptions": [
+    "Users will have consistent device and email access for notifications"
+  ],
+  "requirements": {
+    "functional": [
+      "Design a notification management system that supports email, SMS and push notifications"
+    ],
+    "nonFunctional": [
+      "using asynchronous message processing."
+    ]
+  },
+  "contextWindow": 8192,
+  "promptVersion": "v1",
+  "schemaVersion": 1
+}

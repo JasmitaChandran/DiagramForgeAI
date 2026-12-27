@@ -1,0 +1,104 @@
+# Using DiagramForge AI
+
+Open [the application](http://127.0.0.1:5173/) after starting the stack.
+The [service map](http://127.0.0.1:5173/#/platform) still shows probe results.
+The example on the landing page is an editable preview of a local template.
+Move its components, switch templates and try zoom or fullscreen. Preview
+changes stay in memory.
+
+## First session
+
+- **Get started** registers a private account. **Launch workspace** opens login
+  or the signed-in dashboard. Use at least 12 characters for the password.
+- **Try demo** creates a separate random account, project and example architecture
+  through the same backend as normal users. The demo password is discarded.
+  Access ends when the session expires or the tab is closed. Synthetic records
+  remain in the local databases. Use a regular account to revisit saved work.
+- Project navigation scopes the dashboard, search, documents and editor. Use
+  **New architecture** to start blank or with a template. Import accepts
+  [schema version 1](../demo-data/orders.json). The name and description are
+  editable on the dashboard. A project or architecture delete requires confirmation.
+- **Knowledge base** uploads files or text, shows indexing state, searches
+  evidence and opens cited excerpts. Reindex and delete act on a single
+  document version. See [formats, limits and retention](knowledge.md).
+- **RAG comparison** runs two actual generation jobs with retrieval enabled
+  and disabled. **Evidence changes** checks a saved graph against delivery
+  requirements. Review the affected links, citations and proposed decision
+  before saving. The optional local review provides a recommendation and risk.
+
+## Editing
+
+Click a library item or drag it onto the canvas. Move a node, select it and
+change its properties. On phones, use the left and right panel buttons. The
+Layers list in Properties also selects elements using the keyboard. Connect
+components by dragging a source handle to a target, or select a node and use
+**Connect to** in Properties. Select an edge to edit its protocol, criticality,
+retry and failure handling. The group tool wraps selected nodes in a named frame.
+Drag the frame to move members. Removing a group retains its nodes.
+
+| Action | Shortcut |
+| --- | --- |
+| Save a version | Ctrl / Cmd + S |
+| Undo or redo | Ctrl / Cmd + Z or Shift + Ctrl / Cmd + Z |
+| Select all components | Ctrl / Cmd + A |
+| Extend selection | Ctrl / Cmd + click or Shift + drag |
+| Duplicate or group | Ctrl / Cmd + D or G |
+| Remove selection | Delete or Backspace |
+| Fit graph | F |
+| Exit canvas fullscreen | Escape |
+| Show shortcuts | ? |
+
+Manual saves submit the whole graph with the last known revision. The
+displayed v1 corresponds to API revision zero. If another writer saves first,
+export the draft as JSON before reloading the newer server version. Local
+undo and redo history is limited to 60 edits. Closing or reloading the tab
+discards unsaved edits. Imported metadata not exposed by the property form is
+preserved in JSON. See [data rules and limits](graph-api.md).
+
+**Health issues** can validate the current draft. **Run analysis** works on
+the saved nonempty graph. Results include node and edge counts and isolated
+components. The Activity panel replays authorized server-sent events for the
+latest submitted job on that revision in this tab. Version history follows
+first-parent links and loads older snapshots on demand. The branch badge
+opens [Version history](history.md) with the full timeline. Compare any two
+snapshots side by side and filter changes by category. **Decision records**
+supports manual entries, evidence links, AI drafts and revision history.
+[Documentation](documentation.md) combines a saved version with source
+citations, assessments and workflows. Select sections, then export or print.
+
+## Boundaries
+
+[Generate with AI](generation.md) proposes a new diagram using a local model.
+The dashboard sidebar and the editor assistant link to the same page.
+Approval creates a separate architecture. It keeps existing revisions intact.
+
+[Modify with AI](changes.md) opens the latest saved version from the sidebar or
+the editor assistant. Save canvas edits first. Review the highlighted diagrams,
+inspect individual operations and compare caller paths before confirming.
+Linked changes move together. Selecting a different subset refreshes both the
+candidate diagram and deterministic report. The AI text describes the full request.
+
+Open [Health report or Failure simulation](assessment.md) from the workspace
+menu for deterministic checks on saved versions. Edit **Runtime metadata**
+on nodes and **Analysis metadata** on edges before saving. The health report
+includes the existing graph validation panel. The separate design heuristic
+does not measure production reliability. Unrestricted conversational edits
+and automatic fact checking remain unavailable. Imported decisions, proposals
+and citation locators are readable.
+
+[Architecture drift](exploration.md) shows declared configuration alongside
+an intended saved version. Map service names, inspect findings and approve
+a version-bound proposal from a supported selection. [Request flows](exploration.md)
+lets you author and replay a proposed business workflow with branching, an
+optional failure scenario and Mermaid export.
+
+The browser stores the short-lived bearer token, login identity and recent
+job IDs in tab-scoped session storage. Logout clears these and the query
+cache. Only appearance and canvas preferences persist in local storage.
+Use a trusted browser and a TLS endpoint before any remote use. User-supplied
+text renders as text. No external model call, analytics or hosted font is needed.
+
+There is no repository remote in this checkout. The GitHub link opens GitHub's
+home page by default. To link a published project, set the public build argument
+`VITE_GITHUB_URL` to its HTTPS GitHub URL in the root `.env` and rebuild the
+frontend. Never put credentials in build arguments.

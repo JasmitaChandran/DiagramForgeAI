@@ -1,0 +1,65 @@
+[
+  {
+    "query": "How many retry attempts apply to asynchronous notifications?",
+    "expected": {
+      "section": "Delivery policy",
+      "chunk": "# Delivery policy\nThe notification platform must use asynchronous message delivery with three retry attempts."
+    }
+  },
+  {
+    "query": "How long should audit logs be kept?",
+    "expected": {
+      "section": "Retention policy",
+      "chunk": "# Retention policy\nAudit events are retained for ninety days and are then purged from cold storage."
+    }
+  },
+  {
+    "query": "Which passwordless authentication is used for customer login?",
+    "expected": {
+      "section": "Authentication",
+      "chunk": "# Authentication\nAll customers sign in with a passkey. Account login uses WebAuthn."
+    }
+  },
+  {
+    "query": "When does the inventory worker release reserved stock?",
+    "expected": {
+      "section": "Inventory updates",
+      "chunk": "# Inventory updates\nStock reservations expire in fifteen minutes. The inventory worker releases unclaimed units."
+    }
+  },
+  {
+    "query": "Which database stores checkout transactions?",
+    "expected": {
+      "section": "Order data",
+      "chunk": "# Order data\nThe checkout service stores purchase records and transactions in PostgreSQL."
+    }
+  },
+  {
+    "query": "How are images distributed and where are thumbnails stored?",
+    "expected": {
+      "section": "Asset storage",
+      "chunk": "# Asset storage\nImages and thumbnails belong in an object storage bucket. Assets are delivered by a CDN."
+    }
+  },
+  {
+    "query": "How can lost information be restored after a server failure?",
+    "expected": {
+      "section": "Disaster recovery",
+      "chunk": "# Disaster recovery\nNightly encrypted database backups are stored offsite for thirty days."
+    }
+  },
+  {
+    "query": "What prevents duplicate payments?",
+    "expected": {
+      "section": "Idempotency",
+      "chunk": "# Idempotency\nA unique request key ensures that repeated billing calls only charge a card once."
+    }
+  },
+  {
+    "query": "How do we keep traffic private?",
+    "expected": {
+      "section": "Transport security",
+      "chunk": "# Transport security\nAll connections between services must be encrypted using mutual TLS."
+    }
+  }
+]
