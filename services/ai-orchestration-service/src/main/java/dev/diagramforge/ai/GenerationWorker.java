@@ -116,12 +116,15 @@ returning id,project_id,correlation_id,prompt,coalesce(style,'AUTO'),context::te
                 db.sql(
                                 """
 update ai.jobs set state=?,stage=null,prompt=null,context=null,result=cast(? as jsonb),
-    failure=?,updated_at=clock_timestamp() where id=? and state='RUNNING'
+    failure=?,diagnostics=cast(? as jsonb),updated_at=clock_timestamp() where id=? and state='RUNNING'
 """)
                         .params(
                                 result == null ? "FAILED" : "SUCCEEDED",
                                 result == null ? null : json.writeValueAsString(result),
                                 draft.failure(),
+                                draft.diagnostics().isEmpty()
+                                        ? null
+                                        : json.writeValueAsString(draft.diagnostics()),
                                 work.id())
                         .update();
         if (changed == 0) return; // Cancellation or expiry won the race.

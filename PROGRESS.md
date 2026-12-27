@@ -1,5 +1,35 @@
 # Delivery record
 
+## Draft diagnostics and repair · 2026-12-27
+
+- Preserved `INVALID_DRAFT` and the compact v1 broker event. Flyway V6
+  persists the failed stage's validation issues in ai_db. The job owner
+  sees rule codes, paths and guidance in generation and RAG comparison.
+  Older failures have no recorded details. The reported job's rejected
+  output and exact failure cause cannot be recovered.
+- A missing or self-referencing endpoint can trigger an endpoint-only
+  correction. Other graph errors request a concise new draft with the
+  failing field and validator guidance. Both paths retain one retry per
+  stage, full candidate validation and explicit human approval. See
+  [the diagnostic guide](docs/generation.md#if-a-draft-fails-validation).
+- Rebuilt the AI and frontend containers and applied the additive migration
+  to the local stack after checking for active jobs. All four service routes
+  and access checks passed through Nginx. Existing projects were preserved.
+- `mvn -f services/ai-orchestration-service/pom.xml verify -DwithDocker=true -DwithOllama=true`
+  with the workspace Maven cache passed 35 tests including PostgreSQL,
+  the synthetic broken-link case repaired by local Qwen, notification
+  generation and ShopSphere with a short synthetic excerpt. Both OpenAPI
+  specifications, 16 Vitest cases and the production frontend build passed.
+- All four [generation journeys](frontend/e2e/generation.spec.ts) passed
+  in Chrome. The failure display used intercepted job responses. With
+  the full indexed ShopSphere document, the first live generation failed
+  `MISSING_ASYNC_LINK`. The retry succeeded and the browser rendered
+  seven components and six connections. Synthetic demo records remain
+  local. No approval occurred on the ShopSphere test proposal.
+- This is a targeted local update. The earlier packaged release and
+  hosted deployments have not been updated. Model responses can still
+  fail the validation rules and proposals need review for completeness.
+
 ## Phase 8B · Zero-cost deployment rehearsal · 2026-12-19
 
 [Deployment](DEPLOYMENT.md) · [Operations](OPERATIONS.md) ·

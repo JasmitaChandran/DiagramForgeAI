@@ -34,7 +34,8 @@ class DraftGeneratorTest {
     private final ChatModel model = mock(ChatModel.class);
     private final LocalModels local = mock(LocalModels.class);
     private final SimpleMeterRegistry metrics = new SimpleMeterRegistry();
-    private final DraftGenerator engine = new DraftGenerator(true, model, local, metrics, 8192, 1, 2);
+    private final DraftGenerator engine =
+            new DraftGenerator(true, model, local, metrics, 8192, 1, 2);
     private final Input request =
             new Input(RealModelTest.EXAMPLE, Style.EVENT_DRIVEN, Context.empty("NO_MATCH"));
 
@@ -284,6 +285,175 @@ class DraftGeneratorTest {
         assertTrue(prompt.getUserMessage().getText().contains(doc.excerpt()));
         assertNotNull(((OllamaChatOptions) prompt.getOptions()).getFormat());
         assertEquals(2, ((OllamaChatOptions) prompt.getOptions()).getNumThread());
+    }
+
+    @Test
+    void repairsOnlyBrokenEndpointsAndPreservesTheRestOfTheGraph() {
+        String graph =
+                VALID.replace("\"to\":\"queue\"", "\"to\":\"private-missing-id\"")
+                        .replace(
+                                "\"edges\":[",
+                                "\"edges\":[{\"from\":\"queue\",\"to\":\"api\",\"protocol\":\"HTTPS\",\"communication\":\"SYNCHRONOUS\"},")
+                        .replace("Queue work", "Private design details");
+        when(model.call(any(Prompt.class)))
+                .thenReturn(
+                        response(LABELS),
+                        response(graph),
+                        response(
+                                """
+                                {"links":[{"from":"api","to":"queue"}]}
+                                """));
+        var draft = engine.generate(request, ignored -> {});
+        assertNull(draft.failure());
+        assertTrue(draft.diagnostics().isEmpty());
+        var result = draft.result().graph();
+        assertEquals("Private design details", draft.result().summary());
+        assertEquals(2, result.edges().size());
+        assertEquals("HTTPS", result.edges().getFirst().protocol());
+        assertEquals("AMQP", result.edges().getLast().protocol());
+        assertEquals(result.nodes().getLast().id(), result.edges().getLast().targetNodeId());
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        var repair = prompts.getValue();
+        assertFalse(repair.getSystemMessage().getText().contains("private-missing-id"));
+        assertFalse(repair.getUserMessage().getText().contains("Private design details"));
+        tools.jackson.databind.JsonNode schema =
+                PromptSchema.JSON.valueToTree(
+                        ((OllamaChatOptions) repair.getOptions()).getFormat());
+        assertEquals(
+                "[\"api\",\"queue\"]",
+                schema.at("/properties/links/items/properties/from/enum").toString());
+    }
+
+    @Test
+    void rejectsInvalidPatchesAndNeverReflectsUntrustedFields() {
+        for (String patch :
+                List.of(
+                        "{\"links\":[]}",
+                        "{\"links\":[{\"from\":\"api\",\"to\":\"unknown\"}]}",
+                        "{\"links\":[{\"from\":\"api\",\"to\":\"queue\"}],\"private\":true}",
+                        "{\"links\":[{\"from\":\"queue\",\"to\":\"queue\"}]}")) {
+            when(model.call(any(Prompt.class)))
+                    .thenReturn(
+                            response(LABELS),
+                            response(VALID.replace("\"to\":\"queue\"", "\"to\":\"private\"")),
+                            response(patch));
+            var draft = engine.generate(request, ignored -> {});
+            assertEquals("INVALID_DRAFT", draft.failure());
+            assertNull(draft.result());
+            assertEquals(2, draft.diagnostics().size());
+            var issue = draft.diagnostics().getFirst();
+            assertEquals(DraftIssue.Code.MISSING_ENDPOINT, issue.code());
+            assertEquals("$.edges[0].to", issue.path());
+            assertEquals(2, draft.diagnostics().getLast().attempt());
+            assertFalse(draft.diagnostics().toString().contains("private"));
+        }
+        verify(model, times(12)).call(any(Prompt.class));
+    }
+
+    @Test
+    void schemaAndEvidenceErrorsHaveSafeLocations() {
+        when(model.call(any(Prompt.class)))
+                .thenReturn(
+                        response(LABELS),
+                        response(VALID.replace("MESSAGE_BROKER", "private-type")),
+                        response(VALID.replace("\"source\":\"\"", "\"source\":\"secret\"")));
+        var draft = engine.generate(request, ignored -> {});
+        var issues = draft.diagnostics();
+        assertEquals("GENERATION", issues.getFirst().stage());
+        assertEquals("$.nodes[1].type", issues.getFirst().path());
+        assertEquals(DraftIssue.Code.SCHEMA_MISMATCH, issues.getFirst().code());
+        assertEquals("$.nodes[0].source", issues.getLast().path());
+        assertEquals(DraftIssue.Code.UNKNOWN_CITATION, issues.getLast().code());
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        var correction = prompts.getValue().getSystemMessage().getText();
+        assertTrue(correction.contains("$.nodes[1].type"));
+        assertFalse((correction + issues).contains("private-type"));
+        assertFalse(issues.toString().contains("secret"));
+    }
+
+    @Test
+    void shopSphereRegenerationMustRestoreTheDocumentedAsyncBrokerPath() {
+        var source =
+                new Source(
+                        "D1",
+                        UUID.randomUUID(),
+                        "1",
+                        "c1",
+                        "Delivery",
+                        "Notifications must be delivered asynchronously.");
+        var input =
+                new Input(
+                        request.prompt(),
+                        request.style(),
+                        new Context("RETRIEVED", List.of(source)));
+        String missing = VALID.replace("ASYNCHRONOUS", "SYNCHRONOUS");
+        when(model.call(any(Prompt.class)))
+                .thenReturn(response(LABELS), response(missing), response(VALID));
+        var draft = engine.generate(input, ignored -> {});
+        assertNull(draft.failure());
+        assertEquals("ASYNCHRONOUS", draft.result().graph().edges().getFirst().communicationType());
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        assertTrue(
+                prompts.getValue()
+                        .getSystemMessage()
+                        .getText()
+                        .contains("The documents require an asynchronous connection"));
+        assertEquals(
+                1,
+                metrics.get("diagramforge.validation.rejections")
+                        .tag("reason", "MISSING_ASYNC_LINK")
+                        .counter()
+                        .count());
+        when(model.call(any(Prompt.class)))
+                .thenReturn(response(LABELS), response(missing), response(missing));
+        var rejected = engine.generate(input, ignored -> {});
+        assertNull(rejected.result());
+        assertEquals(DraftIssue.Code.MISSING_ASYNC_LINK, rejected.diagnostics().getLast().code());
+    }
+
+    @Test
+    void truncatedDesignGetsOneCompactRetryWithinTheAvailableWindow() {
+        var usage =
+                org.springframework.ai.chat.metadata.ChatResponseMetadata.builder()
+                        .usage(new org.springframework.ai.chat.metadata.DefaultUsage(4300, 2500))
+                        .build();
+        var truncated = new ChatResponse(List.of(new Generation(new AssistantMessage("{"))), usage);
+        when(model.call(any(Prompt.class)))
+                .thenReturn(response(LABELS), truncated, response(VALID));
+        var result = engine.generate(request, ignored -> {});
+        assertNull(result.failure());
+        var prompts = org.mockito.ArgumentCaptor.forClass(Prompt.class);
+        verify(model, times(3)).call(prompts.capture());
+        var retry = prompts.getValue();
+        assertEquals(8192 - 4300 - 256, ((OllamaChatOptions) retry.getOptions()).getNumPredict());
+        assertTrue(retry.getSystemMessage().getText().contains("token limit"));
+        assertEquals(
+                prompts.getAllValues().get(1).getUserMessage().getText(),
+                retry.getUserMessage().getText());
+    }
+
+    @Test
+    void limitsTruncationRetryAndDistinguishesRequirementFailures() {
+        var truncated =
+                new ChatResponse(
+                        List.of(
+                                new Generation(
+                                        new AssistantMessage("{"),
+                                        org.springframework.ai.chat.metadata.ChatGenerationMetadata
+                                                .builder()
+                                                .finishReason("length")
+                                                .build())));
+        when(model.call(any(Prompt.class))).thenReturn(truncated, response("{\"untrusted\":true}"));
+        var draft = engine.generate(request, ignored -> {});
+        var issues = draft.diagnostics();
+        assertEquals("REQUIREMENTS", issues.getFirst().stage());
+        assertEquals(DraftIssue.Code.OUTPUT_LIMIT, issues.getFirst().code());
+        assertEquals(DraftIssue.Code.SCHEMA_MISMATCH, issues.getLast().code());
+        assertFalse(issues.toString().contains("untrusted"));
+        verify(model, times(2)).call(any(Prompt.class));
     }
 
     @Test

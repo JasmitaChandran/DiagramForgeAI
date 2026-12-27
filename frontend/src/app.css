@@ -682,6 +682,10 @@ body:has(dialog[open]) {
 .generation small { color: var(--muted); }
 .generation .history .row { margin-top: 8px; }
 .generation [role="alert"] { color: var(--bad); }
+.draft-failure { border-left: 4px solid var(--bad); overflow-wrap: anywhere; }
+.draft-failure > strong { color: var(--bad); }
+.draft-failure details { color: var(--text); }
+.draft-failure summary { cursor: pointer; font-weight: 600; }
 .proposal-board { position: relative; height: clamp(300px, 44vh, 550px); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .proposal-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px,100%),1fr)); gap: 16px; }
 .generation details p { margin-top: 12px; }

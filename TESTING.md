@@ -1,5 +1,25 @@
 # Verification guide
 
+## Draft validation regression checks
+
+Run `mvn -f services/ai-orchestration-service/pom.xml verify -DwithDocker=true`
+for mocked generation, malformed patches, citation checks, token limits,
+Flyway, failed-job privacy and the outbox. Add `-DwithOllama=true` to
+exercise the installed model on a notification system, a ShopSphere
+request with a synthetic excerpt and an injected broken draft whose
+endpoint correction uses real inference.
+
+With the [local model stack](docs/generation.md) running, run the following
+from `frontend/` to check the UI in Chrome. These tests create disposable
+demo records on the target stack. The validation panel case intercepts
+the job response. The ShopSphere case indexes the full example document,
+submits the microservices request and checks the rendered proposal and
+its asynchronous broker path without approving it.
+
+```sh
+PW_CHANNEL=chrome E2E_OLLAMA=true E2E_BASE_URL=http://127.0.0.1:5173 npm run test:e2e -- generation.spec.ts --workers=1
+```
+
 ## Local results from 2026-12-18 and 2026-12-19
 
 | Check | Result | Scope |

@@ -56,7 +56,9 @@ class Jobs {
         }
     }
     record Job(UUID id, UUID projectId, String kind, String state, JsonNode result, String failure,
-               String correlationId, Instant createdAt, Instant updatedAt) {}
+               String correlationId, Instant createdAt, Instant updatedAt,
+               @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+               DraftIssue[] diagnostics) {}
 
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)

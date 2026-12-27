@@ -7,6 +7,7 @@ import { title, type Architecture, type Graph, type Project } from './graph'
 import { Busy, Failure } from './common'
 import { Sources, Citation, type EvidenceContext } from './Evidence'
 import { Activity } from './Activity'
+import { DraftFailure, type DraftIssue } from './DraftFailure'
 import { Board } from './Board'
 import { arrange } from './layout'
 
@@ -34,7 +35,13 @@ export type Proposal = {
   context: EvidenceContext
   calls: { stage: string; attempt: number; latencyMs: number; inputTokens: number; outputTokens: number }[]
 }
-export type Job = { id: string; state: string; result: Proposal | null; failure: string | null }
+export type Job = {
+  id: string
+  state: string
+  result: Proposal | null
+  failure: string | null
+  diagnostics?: DraftIssue[]
+}
 const terminal = (job?: Job) => !!job && ['SUCCEEDED', 'FAILED', 'CANCELLED'].includes(job.state)
 
 export default function Generate({ project }: { project: Project }) {
@@ -129,13 +136,17 @@ export default function Generate({ project }: { project: Project }) {
         <>
           {job.isError && <Failure error={job.error} retry={job.refetch} />}
           {proposal?.graph && <Review proposal={proposal} project={project} clear={reset} />}
-          {job.data?.failure && (
-            <p role="alert">
-              {job.data.failure === 'MODEL_DISABLED'
-                ? 'Local generation is disabled on this server.'
-                : 'Generation failed · ' + title(job.data.failure)}{' '}
-              No architecture was created.
-            </p>
+          {job.data?.failure === 'INVALID_DRAFT' ? (
+            <DraftFailure issues={job.data.diagnostics} />
+          ) : (
+            job.data?.failure && (
+              <p role="alert">
+                {job.data.failure === 'MODEL_DISABLED'
+                  ? 'Local generation is disabled on this server.'
+                  : 'Generation failed · ' + title(job.data.failure)}{' '}
+                No architecture was created.
+              </p>
+            )
           )}
           {job.data?.state === 'CANCELLED' && (
             <p role="status">Generation cancelled. No architecture was created.</p>

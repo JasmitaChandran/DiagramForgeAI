@@ -216,7 +216,11 @@ Ollama JSON schemas. A bounded single-thread executor limits concurrent
 calls. Each stage permits one corrective retry and defaults to a 90-second
 call limit. Cancelling changes the state to CANCELLED, terminates SSE and
 prevents late writes. Terminal transitions clear the transient prompt and
-context columns. Successful results retain extracted clauses, evidence
+context columns. Failed validation retains only safe rule diagnostics for
+the owner alongside the existing failure code. The v1 failure event still
+carries only the job identifier and code. Broken graph endpoints can use
+the single retry for a constrained endpoint patch. All repairs pass through
+the full schema and graph checks. Successful results retain extracted clauses, evidence
 excerpts, generated data and token/latency metadata in ai_db. The outbox
 carries a v1 compact graph projection. The browser renders the additions,
 then imports a new architecture only after explicit approval. See

@@ -65,7 +65,8 @@ class DraftGenerator {
             @Value("${GENERATION_CONTEXT:8192}") int window,
             @Value("${GENERATION_TIMEOUT_SECONDS:90}") int timeout,
             @Value("${OLLAMA_THREADS:0}") int threads) {
-        if (threads < 0 || threads > 128) throw new IllegalArgumentException("Invalid Ollama thread count");
+        if (threads < 0 || threads > 128)
+            throw new IllegalArgumentException("Invalid Ollama thread count");
         this.threads = threads == 0 ? null : threads;
         if (window < 4096 || window > 32768 || timeout < 1 || timeout > 120)
             throw new IllegalArgumentException("Invalid generation limits");
@@ -83,7 +84,18 @@ class DraftGenerator {
             Review review,
             ChangePlanning.Plan plan,
             FindingExplanation.Result explanation,
-            DecisionDraft.Result decision) {
+            DecisionDraft.Result decision,
+            List<DraftIssue> diagnostics) {
+        Draft(
+                Proposal result,
+                String failure,
+                Review review,
+                ChangePlanning.Plan plan,
+                FindingExplanation.Result explanation,
+                DecisionDraft.Result decision) {
+            this(result, failure, review, plan, explanation, decision, List.of());
+        }
+
         Draft(
                 Proposal result,
                 String failure,
@@ -270,8 +282,8 @@ class DraftGenerator {
                     null);
         } catch (ChangePlanning.NoMatchingChange abstained) {
             return new Draft(null, "NO_MATCHING_CHANGE");
-        } catch (PromptSchema.Invalid invalid) {
-            return new Draft(null, "INVALID_DRAFT");
+        } catch (Rejected invalid) {
+            return new Draft(null, "INVALID_DRAFT", null, null, null, null, invalid.issues);
         } catch (TimeoutException expired) {
             return new Draft(null, "MODEL_TIMEOUT");
         } catch (CancellationException stopped) {
@@ -279,6 +291,14 @@ class DraftGenerator {
         } catch (Exception unavailable) {
             if (unavailable instanceof InterruptedException) Thread.currentThread().interrupt();
             return new Draft(null, "MODEL_UNAVAILABLE");
+        }
+    }
+
+    private static final class Rejected extends RuntimeException {
+        final List<DraftIssue> issues;
+
+        Rejected(List<DraftIssue> issues) {
+            this.issues = List.copyOf(issues);
         }
     }
 
@@ -291,18 +311,11 @@ class DraftGenerator {
             Consumer<String> progress)
             throws Exception {
         var format = template.format(payload);
-        String example =
-                template == extract
-                                || template == modification
-                                || template == patch
-                                || template == decision
-                                || template == memoryPatch
-                                || template == decision
-                                || template == memoryPatch
-                                || template == explanation
-                                || template == documentation
-                        ? ""
-                        : template.resource("compact.txt");
+        boolean architecture = payload instanceof Brief;
+        String example = architecture ? template.resource("compact.txt") : "";
+        int limit = architecture || template == decision || template == memoryPatch ? 2500 : 768;
+        var issues = new ArrayList<DraftIssue>();
+        EndpointRepair endpoints = null;
         String correction = "";
         String stage = template.name.toUpperCase(Locale.ROOT);
         for (int attempt = 1; attempt <= 2; attempt++) {
@@ -314,22 +327,26 @@ class DraftGenerator {
                             .seed(attempt)
                             .numThread(threads)
                             .numCtx(window)
-                            .numPredict(
-                                    template == extract
-                                                    || template == modification
-                                                    || template == patch
-                                                    || template == explanation
-                                                    || template == documentation
-                                            ? 768
-                                            : 2500)
-                            .format(format)
+                            .numPredict(limit)
+                            .format(endpoints == null ? format : endpoints.format())
                             .build();
             var prompt =
                     new Prompt(
                             List.of(
                                     new SystemMessage(
-                                            template.system + format + "\n" + example + correction),
-                                    new UserMessage(JSON.writeValueAsString(payload))),
+                                            endpoints == null
+                                                    ? template.system
+                                                            + format
+                                                            + "\n"
+                                                            + example
+                                                            + correction
+                                                    : template.resource("system.txt")
+                                                            + PromptSchema.resource(
+                                                                    "repair/v1", "endpoints.txt")),
+                                    new UserMessage(
+                                            endpoints == null
+                                                    ? JSON.writeValueAsString(payload)
+                                                    : endpoints.data())),
                             options);
             long start = System.nanoTime();
             ChatResponse response;
@@ -353,17 +370,55 @@ class DraftGenerator {
             if (out != null)
                 metrics.counter("diagramforge.tokens", "direction", "output").increment(out);
             progress.accept("VALIDATING_" + stage);
+            var answer = response.getResult();
+            String raw = answer == null ? null : answer.getOutput().getText();
+            T parsed = null;
             try {
-                if (response.getResult() == null)
-                    throw new PromptSchema.Invalid("Return a JSON object");
-                return validate.apply(template.parse(response.getResult().getOutput().getText()));
+                parsed = template.parse(endpoints == null ? raw : endpoints.apply(raw));
+                return validate.apply(parsed);
             } catch (PromptSchema.Invalid invalid) {
-                if (attempt == 2) throw invalid;
-                // Supply only a trusted validator diagnostic. Never promote model text into system
-                // instructions.
+                if (parsed == null
+                        && (out != null && out >= limit
+                                || answer != null
+                                        && "length"
+                                                .equalsIgnoreCase(
+                                                        answer.getMetadata().getFinishReason()))) {
+                    invalid =
+                            new PromptSchema.Invalid(
+                                    DraftIssue.Code.OUTPUT_LIMIT,
+                                    "$",
+                                    "The response reached the token limit before a valid draft was"
+                                        + " returned.");
+                }
+                issues.add(
+                        new DraftIssue(
+                                stage, attempt, invalid.code, invalid.path, invalid.getMessage()));
+                metrics.counter(
+                                "diagramforge.validation.rejections",
+                                "stage",
+                                template.name,
+                                "reason",
+                                invalid.code.name())
+                        .increment();
+                if (attempt == 2) throw new Rejected(issues);
+                if (parsed instanceof Design design
+                        && (invalid.code == DraftIssue.Code.MISSING_ENDPOINT
+                                || invalid.code == DraftIssue.Code.SELF_LINK)) {
+                    endpoints = EndpointRepair.plan(design, raw);
+                }
+                // Only schema-owned paths and validator guidance enter the system message.
                 correction =
-                        "\nRegenerate the previous invalid answer from the original data. "
+                        "\nRegenerate from the original input. Correct "
+                                + invalid.path
+                                + ". "
                                 + invalid.getMessage();
+                if (architecture) {
+                    example = PromptSchema.resource("repair/v1", "generation.txt");
+                    if (invalid.code == DraftIssue.Code.OUTPUT_LIMIT && in != null && in > 0) {
+                        // Reserve context for the original prompt and repair guidance.
+                        limit = Math.max(limit, Math.min(4096, window - in - 256));
+                    }
+                }
             }
         }
         throw new IllegalStateException();

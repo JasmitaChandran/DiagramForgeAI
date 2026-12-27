@@ -66,11 +66,12 @@ class JobStore implements EventHandler {
 
     Jobs.Job get(UUID project, UUID owner, UUID id) {
         return db.sql("""
-                select kind,state,result::text,failure,correlation_id,created_at,updated_at from ai.jobs
+                select kind,state,result::text,failure,correlation_id,created_at,updated_at,diagnostics::text from ai.jobs
                 where id=? and project_id=? and owner_id=?
                 """).params(id, project, owner).query((row, n) -> new Jobs.Job(id, project,
                 row.getString(1), row.getString(2), row.getString(3) == null ? null : json.readTree(row.getString(3)),
-                row.getString(4), row.getString(5), row.getTimestamp(6).toInstant(), row.getTimestamp(7).toInstant()))
+                row.getString(4), row.getString(5), row.getTimestamp(6).toInstant(), row.getTimestamp(7).toInstant(),
+                row.getString(8) == null ? null : json.readValue(row.getString(8), DraftIssue[].class)))
                 .optional().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 

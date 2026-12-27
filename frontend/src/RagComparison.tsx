@@ -7,6 +7,7 @@ import { Busy, Failure } from './common'
 import { Activity } from './Activity'
 import { Sources } from './Evidence'
 import type { Job, Proposal } from './Generate'
+import { DraftFailure } from './DraftFailure'
 
 function useJob(path: string, id?: string) {
   return useQuery({
@@ -160,6 +161,8 @@ export default function RagComparison({ project }: { project: Project }) {
                         <p key={i}>{x}</p>
                       ))}
                     </>
+                  ) : j.data?.failure === 'INVALID_DRAFT' ? (
+                    <DraftFailure issues={j.data.diagnostics} />
                   ) : (
                     <strong role={j.data?.failure ? 'alert' : undefined}>
                       {title(j.data?.failure || j.data?.state || 'QUEUED')}

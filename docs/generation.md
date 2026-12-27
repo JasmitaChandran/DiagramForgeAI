@@ -89,7 +89,7 @@ A 202 response includes the job ID. Under the same project use the following.
 
 - GET `jobs/{id}/events` with an authenticated fetch stream. Resume with
   `Last-Event-ID`. State and stage describe real transitions. No percentages.
-- GET `jobs/{id}` for durable state, result and safe failure code.
+- GET `jobs/{id}` for durable state, result, failure code and optional validation diagnostics.
 - DELETE `jobs/{id}` to cancel queued or active generation. Repeating this
   after cancellation is safe. Completed and analysis jobs return 409.
   The worker checks cancellation during inference and interrupts its pending
@@ -126,16 +126,69 @@ policy is REQUIRED and MEDIUM, with DEAD_LETTER for asynchronous and event
 delivery, otherwise FAIL_FAST. These are editable recommendations. ELK arranges
 the proposal in the browser. The graph's decision records remain PROPOSED.
 
-The model receives at most one regeneration per stage with a trusted
-diagnostic, up to four calls total. Spring AI transport retries are disabled.
-The two stages cap output at 768 and 2500 tokens respectively. Oversized
-or truncated outputs may fail validation. Inspect failure codes such as
+The model receives at most one correction per stage, up to four calls total.
+Spring AI transport retries are disabled. Classification has a 768-token
+limit. Generation starts at 2,500 output tokens. When the model reaches
+that limit and reports input usage, the compact retry can use up to 4,096
+output tokens subject to the remaining context and a 256-token reserve.
+The server keeps the configured context window and per-call timeout.
+Oversized or truncated outputs may still fail validation. Inspect failure codes such as
 MODEL_DISABLED, MODEL_UNAVAILABLE, MODEL_TIMEOUT, INVALID_DRAFT and
 DEADLINE_EXCEEDED. Micrometer exports `diagramforge_inference_seconds` timer
 series per stage and `diagramforge_tokens_total` by direction at the internal
 Prometheus endpoint. Successful job results also record calls, attempts,
 tokens, elapsed milliseconds, model, context window and prompt version.
 Prompts and document text are excluded from metric labels and messages.
+
+## If a draft fails validation
+
+On **Generate with AI** or **RAG comparison**, open **Validation details**.
+The latest issue appears first in the summary. The expanded list shows the
+first failed rule on each attempt of the rejected stage. For example, a job
+with `failure` equal to `INVALID_DRAFT` and `result` equal to `null` can include
+the following owner-only field.
+
+```json
+{
+  "diagnostics": [
+    {
+      "stage": "GENERATION",
+      "attempt": 1,
+      "code": "MISSING_ENDPOINT",
+      "path": "$.edges[3].to",
+      "message": "A connection refers to a missing component. Use an existing component key."
+    },
+    {
+      "stage": "GENERATION",
+      "attempt": 2,
+      "code": "SELF_LINK",
+      "path": "$.edges[3]",
+      "message": "A connection links a component to itself. Use distinct endpoints."
+    }
+  ]
+}
+```
+
+Array offsets start at zero. In this example the fourth connection is
+invalid. Choose **New request** to edit the requirements in the same tab.
+A page reload can recover the job, but the prompt is held only in form
+memory. Jobs completed before migration V6 have no saved diagnostics.
+
+For a missing endpoint or self-link with at least two distinct components,
+the [repair templates](../services/ai-orchestration-service/src/main/resources/prompts/repair/v1/)
+limit the correction to the broken links. The model receives a list of
+component keys, names and types and the affected links as untrusted data.
+Native structured output restricts the answer to endpoint pairs drawn from
+those keys. Java checks the exact shape, merges the patch in memory, then
+revalidates the entire graph. Other failures request compact regeneration
+from the original brief with a trusted field location and rule. For a
+missing asynchronous path, specify the producer, broker and consumer.
+
+The internal `diagramforge_validation_rejections_total` counter tracks each
+rejected attempt by stage and reason, including successful recoveries.
+Only bounded validator messages and schema locations are saved. Raw answers,
+rejected values, prompts and excerpts stay out of diagnostics, logs and
+broker events. Architecture creation still requires approval.
 
 ## Reproduce the local checks
 

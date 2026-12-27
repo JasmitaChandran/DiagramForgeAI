@@ -90,6 +90,10 @@ final class PromptSchema<T> {
     }
 
     String resource(String name) {
+        return resource(version, name);
+    }
+
+    static String resource(String version, String name) {
         try {
             return new ClassPathResource("prompts/" + version + "/" + name)
                     .getContentAsString(StandardCharsets.UTF_8);
@@ -99,18 +103,33 @@ final class PromptSchema<T> {
     }
 
     T parse(String raw) {
-        if (raw == null || raw.isBlank())
-            throw new Invalid(EMPTY_RESPONSE, "$", "The model returned no JSON. Return a complete object.");
-        if (raw.length() > 32000)
-            throw new Invalid(OUTPUT_LIMIT, "$", "The response exceeded 32,000 characters. Shorten the design.");
+        var tree = read(raw);
+        var errors = schema.validate(tree);
+        if (!errors.isEmpty()) throw schemaError(errors.iterator().next());
+        checkStrings(tree, "$");
         try {
-            var tree = JSON.readTree(raw);
-            var errors = schema.validate(tree);
-            if (!errors.isEmpty()) throw schemaError(errors.iterator().next());
-            checkStrings(tree, "$");
             return JSON.treeToValue(tree, type);
         } catch (tools.jackson.core.JacksonException malformed) {
-            throw new Invalid(MALFORMED_JSON, "$", "The model must return one complete JSON object with unique keys.");
+            throw new Invalid(SCHEMA_MISMATCH, "$", "Use the required field types.");
+        }
+    }
+
+    static JsonNode read(String raw) {
+        if (raw == null || raw.isBlank())
+            throw new Invalid(
+                    EMPTY_RESPONSE, "$", "The model returned no JSON. Return a complete object.");
+        if (raw.length() > 32000)
+            throw new Invalid(
+                    OUTPUT_LIMIT,
+                    "$",
+                    "The response exceeded 32,000 characters. Shorten the design.");
+        try {
+            return JSON.readTree(raw);
+        } catch (tools.jackson.core.JacksonException malformed) {
+            throw new Invalid(
+                    MALFORMED_JSON,
+                    "$",
+                    "The model must return one complete JSON object with unique keys.");
         }
     }
 
@@ -130,19 +149,24 @@ final class PromptSchema<T> {
             } else break;
         }
         String keyword = error.getKeyword();
-        String message = switch (keyword) {
-            case "required" -> "A required field is missing.";
-            case "additionalProperties" -> "Remove fields outside the response schema.";
-            case "enum" -> "Use a supported value from the schema.";
-            case "type" -> "Use the field type specified by the schema.";
-            case "maxItems" -> "Use at most " + rule.path(keyword).asInt() + " entries.";
-            case "minItems" -> "Include at least " + rule.path(keyword).asInt() + " entries.";
-            case "maxLength" -> "Use at most " + rule.path(keyword).asInt() + " characters.";
-            case "minLength" -> "Provide a nonempty value.";
-            default -> "Follow the response schema for this field.";
-        };
-        if ("required".equals(keyword) && error.getProperty() != null
-                && rule.path("properties").has(error.getProperty())) path += "." + error.getProperty();
+        String message =
+                switch (keyword) {
+                    case "required" -> "A required field is missing.";
+                    case "additionalProperties" -> "Remove fields outside the response schema.";
+                    case "enum" -> "Use a supported value from the schema.";
+                    case "type" -> "Use the field type specified by the schema.";
+                    case "maxItems" -> "Use at most " + rule.path(keyword).asInt() + " entries.";
+                    case "minItems" ->
+                            "Include at least " + rule.path(keyword).asInt() + " entries.";
+                    case "maxLength" ->
+                            "Use at most " + rule.path(keyword).asInt() + " characters.";
+                    case "minLength" -> "Provide a nonempty value.";
+                    default -> "Follow the response schema for this field.";
+                };
+        if ("required".equals(keyword)
+                && error.getProperty() != null
+                && rule.path("properties").has(error.getProperty()))
+            path += "." + error.getProperty();
         return new Invalid(SCHEMA_MISMATCH, path, message);
     }
 
@@ -159,7 +183,8 @@ final class PromptSchema<T> {
                 throw new Invalid(UNSAFE_TEXT, path, "Use plain text on one line per field.");
         } else if (node.isObject()) {
             // All prompt objects disallow extra properties and have already passed the schema.
-            for (var entry : node.properties()) checkStrings(entry.getValue(), path + "." + entry.getKey());
+            for (var entry : node.properties())
+                checkStrings(entry.getValue(), path + "." + entry.getKey());
         } else if (node.isArray()) {
             for (int i = 0; i < node.size(); i++) checkStrings(node.get(i), path + "[" + i + "]");
         }

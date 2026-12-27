@@ -129,7 +129,12 @@ record Proposal(
                     .filter(s -> s.key.equals(key))
                     .findFirst()
                     .orElseThrow(
-                            () -> new Invalid(UNKNOWN_CITATION, path, "The citation was not retrieved for this request. Use only supplied source keys."));
+                            () ->
+                                    new Invalid(
+                                            UNKNOWN_CITATION,
+                                            path,
+                                            "The citation was not retrieved for this request. Use"
+                                                + " only supplied source keys."));
         }
 
         static Context empty(String status) {
@@ -155,7 +160,10 @@ record Proposal(
 
         Requirements extract(List<String> clauses) {
             if (labels.size() != clauses.size())
-                throw new Invalid(LABEL_COUNT, "$.labels", "Return exactly " + clauses.size() + " labels in the original order.");
+                throw new Invalid(
+                        LABEL_COUNT,
+                        "$.labels",
+                        "Return exactly " + clauses.size() + " labels in the original order.");
             var functional = new ArrayList<String>();
             var constraints = new ArrayList<String>();
             for (int i = 0; i < labels.size(); i++) {
@@ -305,12 +313,21 @@ record Proposal(
         for (var item : design.nodes) {
             String path = "$.nodes[" + nodes.size() + "]";
             if (!names.add(item.name.strip().toLowerCase(Locale.ROOT)))
-                throw new Invalid(DUPLICATE_NAME, path + ".name", "Two components have the same name. Give each a distinct name.");
+                throw new Invalid(
+                        DUPLICATE_NAME,
+                        path + ".name",
+                        "Two components have the same name. Give each a distinct name.");
             UUID id = UUID.randomUUID();
             if (!item.key.matches("[a-zA-Z0-9_.-]{1,40}"))
-                throw new Invalid(INVALID_KEY, path + ".key", "Use a short ASCII component key without spaces.");
+                throw new Invalid(
+                        INVALID_KEY,
+                        path + ".key",
+                        "Use a short ASCII component key without spaces.");
             if (ids.putIfAbsent(item.key, id) != null)
-                throw new Invalid(DUPLICATE_KEY, path + ".key", "Two components share a key. Use distinct keys and update the links.");
+                throw new Invalid(
+                        DUPLICATE_KEY,
+                        path + ".key",
+                        "Two components share a key. Use distinct keys and update the links.");
             adjacency.put(item.key, new HashSet<>());
             List<Reference> references = policy.references(item, path + ".source");
             int i = nodes.size();
@@ -335,12 +352,21 @@ record Proposal(
         for (var edge : design.edges) {
             String path = "$.edges[" + edges.size() + "]";
             if (!ids.containsKey(edge.from) || !ids.containsKey(edge.to))
-                throw new Invalid(MISSING_ENDPOINT, path + (!ids.containsKey(edge.from) ? ".from" : ".to"),
-                        "A connection refers to a missing component. Use an existing component key.");
+                throw new Invalid(
+                        MISSING_ENDPOINT,
+                        path + (!ids.containsKey(edge.from) ? ".from" : ".to"),
+                        "A connection refers to a missing component. Use an existing component"
+                            + " key.");
             if (edge.from.equals(edge.to))
-                throw new Invalid(SELF_LINK, path, "A connection links a component to itself. Use distinct endpoints.");
+                throw new Invalid(
+                        SELF_LINK,
+                        path,
+                        "A connection links a component to itself. Use distinct endpoints.");
             if (!unique.add(edge))
-                throw new Invalid(DUPLICATE_LINK, path, "The same connection appears twice. Include it only once.");
+                throw new Invalid(
+                        DUPLICATE_LINK,
+                        path,
+                        "The same connection appears twice. Include it only once.");
             adjacency.get(edge.from).add(edge.to);
             adjacency.get(edge.to).add(edge.from);
             boolean async = Set.of("ASYNCHRONOUS", "EVENT_DRIVEN").contains(edge.communication);
@@ -375,8 +401,12 @@ record Proposal(
             var refs =
                     choice.source == null || choice.source.isEmpty()
                             ? List.<Reference>of()
-                            : List.of(input.context.resolve(choice.source,
-                                    "$.decisions[" + decisions.size() + "].source").reference());
+                            : List.of(
+                                    input.context
+                                            .resolve(
+                                                    choice.source,
+                                                    "$.decisions[" + decisions.size() + "].source")
+                                            .reference());
             decisions.add(
                     new Decision(
                             UUID.randomUUID(),
@@ -394,8 +424,11 @@ record Proposal(
                                                     .contains(e.communicationType)
                                             && (brokers.contains(e.sourceNodeId)
                                                     || brokers.contains(e.targetNodeId))))
-                throw new Invalid(MISSING_ASYNC_LINK, "$.edges",
-                        "The documents require an asynchronous connection to or from a message broker.");
+                throw new Invalid(
+                        MISSING_ASYNC_LINK,
+                        "$.edges",
+                        "The documents require an asynchronous connection to or from a message"
+                            + " broker.");
             decisions.add(policy.decision(brokers));
         }
         var graph =
