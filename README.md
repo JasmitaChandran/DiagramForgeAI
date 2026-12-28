@@ -10,8 +10,9 @@ version comparison, graph health, document indexing and Markdown export.
 new graph proposals. Review the [notification system result](demo-data/notification-proposal.json)
 and [saved graph](docs/images/generated-workspace.png).
 The [knowledge base](docs/knowledge.md) retrieves project evidence with
-MiniLM, pgvector and PostgreSQL full-text search. Inspect a [real RAG comparison](docs/images/rag-comparison.png)
-and its [complete proposals](demo-data/rag-pair.json).
+MiniLM, pgvector and PostgreSQL full-text search. Generation searches project evidence
+by default and produces a single draft. [Requirements compliance](docs/knowledge.md#requirements-compliance)
+checks that draft or a saved architecture and offers reviewable fixes.
 
 [Version history and decision records](docs/history.md) let you branch a
 snapshot, resolve competing edits, compare [two saved diagrams](docs/images/compare.png)

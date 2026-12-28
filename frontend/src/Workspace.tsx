@@ -5,6 +5,7 @@ import {
   Sparkles,
   BookOpen,
   GitCompare,
+  ClipboardCheck,
   Activity,
   FileText,
   Zap,
@@ -65,7 +66,7 @@ import { EvidenceSearch, GroundChanges } from './Evidence'
 import { Reports } from './Reports'
 
 const Modify = lazy(() => import('./Modify'))
-const RagComparison = lazy(() => import('./RagComparison'))
+const Compliance = lazy(() => import('./Compliance'))
 const Generate = lazy(() => import('./Generate'))
 const Editor = lazy(() => import('./Editor'))
 const HistoryPage = lazy(() => import('./History'))
@@ -75,6 +76,7 @@ const Decisions = lazy(() => import('./Decisions'))
 const DecisionIndex = lazy(() => import('./DecisionIndex'))
 type Route = { page: string; project: string; architecture: string; branch: string }
 const reports = [
+  ['compliance', 'Requirements compliance', ClipboardCheck],
   ['modify', 'Modify with AI', Sparkles],
   ['ground', 'Evidence changes', BookOpen],
   ['history', 'Version history', GitBranch],
@@ -123,7 +125,7 @@ export default function Workspace({ page, project, architecture, branch }: Route
   const report = reports.find(([id]) => page === id)
   const branchPath =
     resource(p, a) +
-    (['editor', 'history', 'decisions', 'drift', 'workflows', 'documentation'].includes(page) &&
+    (['editor', 'compliance', 'history', 'decisions', 'drift', 'workflows', 'documentation'].includes(page) &&
     branch !== 'main' &&
     /^[a-zA-Z0-9][\w.-]{0,79}$/.test(branch)
       ? '/branches/' + branch
@@ -147,15 +149,13 @@ export default function Workspace({ page, project, architecture, branch }: Route
   )
   const heading =
     report?.[1] ||
-    (page === 'rag'
-      ? 'RAG comparison'
-      : page === 'generate'
-        ? 'Generate architecture'
-        : page === 'settings'
-          ? 'Settings'
-          : page === 'knowledge'
-            ? 'Knowledge base'
-            : 'Dashboard')
+    (page === 'generate'
+      ? 'Generate architecture'
+      : page === 'settings'
+        ? 'Settings'
+        : page === 'knowledge'
+          ? 'Knowledge base'
+          : 'Dashboard')
   if (page === 'editor' && model.data && current)
     return (
       <Suspense fallback={<Busy text="Opening canvas…" />}>
@@ -178,7 +178,6 @@ export default function Workspace({ page, project, architecture, branch }: Route
         <Logo />
         {link('dashboard', 'Dashboard', <LayoutGrid />, 'dashboard/' + p)}
         {link('generate', 'Generate with AI', <Sparkles />, 'generate/' + p)}
-        {link('rag', 'RAG comparison', <GitCompare />, 'rag/' + p)}
         {link('knowledge', 'Knowledge base', <BookOpen />, 'knowledge/' + p)}
         <div className="section-title">Architecture</div>
         {a && link('editor', 'Workspace', <Network />, 'editor/' + p + '/' + a)}
@@ -246,10 +245,6 @@ export default function Workspace({ page, project, architecture, branch }: Route
             <Suspense fallback={<Busy />}>
               <Generate project={current} />
             </Suspense>
-          ) : page === 'rag' ? (
-            <Suspense fallback={<Busy />}>
-              <RagComparison project={current} />
-            </Suspense>
           ) : page === 'knowledge' ? (
             <Knowledge project={p} />
           ) : models.isError ? (
@@ -277,6 +272,11 @@ export default function Workspace({ page, project, architecture, branch }: Route
               {!a ? (
                 <div className="empty card">
                   Choose a project with an architecture.
+                  {page === 'compliance' && (
+                    <a className="btn primary" href={'#/generate/' + p}>
+                      Generate a proposal to check
+                    </a>
+                  )}
                   <a className="btn" href={'#/dashboard/' + p}>
                     Go to dashboard
                   </a>
@@ -296,6 +296,10 @@ export default function Workspace({ page, project, architecture, branch }: Route
                   ) : (
                     <HistoryPage model={model.data} compare={page === 'compare'} />
                   )}
+                </Suspense>
+              ) : page === 'compliance' ? (
+                <Suspense fallback={<Busy />}>
+                  <Compliance model={model.data} />
                 </Suspense>
               ) : page === 'modify' ? (
                 <Suspense fallback={<Busy />}>

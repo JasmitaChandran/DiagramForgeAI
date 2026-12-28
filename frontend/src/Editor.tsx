@@ -757,6 +757,9 @@ function Canvas({ model: initial, project }: Props) {
               Project dashboard
             </a>
             {nav('knowledge', 'Knowledge base')}
+            <a className="side-link" href={'#/compliance/' + suffix + '/' + model.branch.name}>
+              Requirements compliance
+            </a>
             <a className="side-link" href={'#/history/' + suffix + '/' + model.branch.name}>
               Version history
             </a>

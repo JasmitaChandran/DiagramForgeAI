@@ -1,5 +1,28 @@
 # Delivery record
 
+## Single generation and requirements compliance · 2026-12-28
+
+Retired paired generation in the UI and mapped legacy rag links to the saved
+report. The existing Jobs API defaults to project retrieval. Generate now
+requests it explicitly once and labels no-match and unavailable fallbacks.
+The report uses deterministic browser checks, cited excerpts and accepted
+graph decisions. Preview individual edits in the draft or approve a revision-
+checked commit on a saved branch. Added a ride-booking practice document.
+Historical comparison fixtures and the API opt-out remain intact.
+
+Both frontend production builds passed. npm test passed 24 Vitest cases.
+Rebuilt only the local frontend with Compose and checked container health.
+Chrome Playwright on 127.0.0.1:5173 passed 17 standard cases with 7 model
+cases skipped. After heading and label cleanup, reran compliance.spec.ts
+and rag.spec.ts with E2E_OLLAMA=true. All 3 passed, including mocked
+prompt-only generation, real indexed source and commit, simulated changed
+evidence, and real hybrid retrieval with local Qwen. Other opt-in model
+tests and backend unit suites were not run in this frontend phase.
+
+Checks are bounded to retrieved evidence and supported graph declarations.
+They cannot establish runtime compliance. Future work could add explicit
+service scoping for requirements. See docs/knowledge.md.
+
 ## PNG downloads · 2026-12-27
 
 Added full-diagram PNG downloads to the editor, proposal review and static

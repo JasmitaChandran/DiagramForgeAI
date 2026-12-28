@@ -53,14 +53,15 @@ function App() {
       window.removeEventListener('beforeunload', unload)
     }
   }, [route])
-  const [page, p = '', a = '', branch = 'main'] = route.split('/')
+  const [routePage, p = '', a = '', branch = 'main'] = route.split('/')
+  const page = routePage === 'rag' ? 'compliance' : routePage
   useEffect(() => {
     const pages: Record<string, string> = {
       login: 'Log in',
       register: 'Register',
       dashboard: 'Dashboard',
       editor: 'Workspace',
-      rag: 'RAG comparison',
+      compliance: 'Requirements compliance',
       modify: 'Modify with AI',
       ground: 'Evidence changes',
       generate: 'Generate architecture',

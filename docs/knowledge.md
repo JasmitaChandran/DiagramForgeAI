@@ -15,21 +15,67 @@ The notification platform must use asynchronous message delivery with three retr
 ```
 
 Wait for **Indexed**. Search for “asynchronous delivery”. Click the source
-to fetch the current, authorized excerpt. Open **RAG comparison** and enter
+to fetch the current, authorized excerpt. Open **Generate with AI** and enter
 “Design a notification management system that supports email, SMS and push
 notifications using asynchronous message processing.”
 
 ![Search for delivery requirements](images/knowledge.png)
 
-The comparison creates two generation jobs with the same request. The first
-attempts retrieval and the second disables it. The page shows per-run model
-and prompt versions, actual search mode and server time, summed model call time,
-differences in component, link and decision text, risks and progress. Model
-latency includes repairs and excludes queue time. Retrieval latency covers
-search and query embedding inside the knowledge service. A pair of runs can
-vary in unrelated ways. Use the pair to inspect design differences. Larger samples are needed for performance claims.
+Choose **Generate proposal**. The app submits one job with hybrid retrieval.
+A lexical fallback is possible when embeddings are unavailable. A no-match
+or unavailable search produces a visible prompt-only notice on that same job.
+Choose **Review requirements** to inspect the retrieved excerpts and graph checks.
 
-[Captured comparison](images/rag-comparison.png) · [Both structured results](../demo-data/rag-pair.json) · [Change review](../demo-data/rag-review.json)
+## Requirements compliance
+
+The former paired-generation page and its extra baseline job have been retired.
+Existing `#/rag/<project>` links open the saved-architecture report.
+[Past comparison](images/rag-comparison.png) and [sample outputs](../demo-data/rag-pair.json)
+remain as historical evaluation data.
+
+1. For a saved example, open **Try demo**, then **Workspace menu → Knowledge base**.
+   Upload a Markdown document containing “Apache Kafka must be used. RabbitMQ must
+   not be used.” Wait for **Indexed**.
+2. Open **Requirements compliance** for the E-commerce platform. The example
+   uses RabbitMQ. Filter **Conflict**, open the cited excerpt and inspect
+   **Review fix** on the Kafka row. Review affected links and any accepted ADRs.
+3. Cancel to leave the graph untouched or choose **Approve and save version**.
+   The report repeats the search to detect changed evidence and posts the graph
+   through the standard owner-checked, revision-guarded commit endpoint.
+   If the branch advanced, reload and review the new snapshot. Evidence and
+   graph writes are separate operations in separate services.
+4. Verify the refreshed checks. Open version history to compare or restore.
+   For a generated draft, **Apply to draft** only updates local graph data.
+   **Reset draft fixes** restores the proposal. **Approve and save** creates
+   the architecture. Review the original generated prose separately.
+
+For a ride-booking exercise, upload [these fictional requirements](../demo-data/ride-booking-requirements.md)
+to a practice project and check a Web application template. Review the cache
+choice and missing broker. After adding Kafka, check the newly created
+event link for retries and a dead-letter queue. The graph cannot prove
+that a passenger can see a driver on a map, so review that behavior manually.
+
+Checks run in the browser on graph metadata, extracted requirements, accepted
+decisions in that graph and scoped evidence. A proposal uses its job snapshot.
+Saved graphs use up to 20 latest-revision lexical hits from the project.
+**Check requirements** runs a fresh search without inference. Narrow results with
+keywords such as Kafka. Empty keywords restore default constraint terms.
+Search is bounded, so an absent finding does not establish compliance.
+
+- **Satisfied** means the named graph check passed. **Missing** indicates an
+  absent declaration. **Conflict** flags a potential mismatch. **Review** covers
+  ambiguous language, unsupported rules and incomplete evidence.
+- Rules recognize explicit English constraints for selected database, cache and
+  broker technologies, HTTPS, WebSocket, asynchronous links, retry counts and
+  dead-letter queues. They do not establish service-specific intent, throughput
+  or actual behavior. Each asynchronous link is checked individually. Check the
+  correct target before applying a fix. Three retries means four total attempts.
+- Fixes use bounded predefined graph edits and never execute document text.
+  A missing broker can be attached to a selected service. A technology
+  replacement preserves component IDs and updates recognized protocols.
+  Source-backed technology changes carry chunk references. Check remaining
+  assumptions, credentials, configuration, consumers and deployment separately.
+  Resolve contradictory sources or edit unsupported changes manually.
 
 ## Files and lifecycle
 

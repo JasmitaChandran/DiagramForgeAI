@@ -79,7 +79,10 @@ model selection. Input is limited to 4,000 characters, normalized to NFC
 with whitespace collapsed, and checked for blank or invalid control text.
 Project authorization precedes [hybrid retrieval](knowledge.md). AI requests
 up to five ranked excerpts with a combined 1,100-character limit using the
-caller's JWT. Set `"rag": false` to bypass retrieval explicitly. The result
+caller's JWT. The UI submits one generation job with retrieval enabled. An
+explicit API-only `"rag": false` opt-out remains for existing clients.
+A single job still includes extraction, generation and bounded validation repairs.
+See [requirements checks](knowledge.md#requirements-compliance). The result
 reports `DISABLED`, `NO_MATCH`, `UNAVAILABLE` or `RETRIEVED` with the actual
 mode and latency when measured. Java resolves citation keys and checks
 specific messaging constraints. Review other factual claims against the
@@ -142,7 +145,7 @@ Prompts and document text are excluded from metric labels and messages.
 
 ## If a draft fails validation
 
-On **Generate with AI** or **RAG comparison**, open **Validation details**.
+On **Generate with AI**, open **Validation details**.
 The latest issue appears first in the summary. The expanded list shows the
 first failed rule on each attempt of the rejected stage. For example, a job
 with `failure` equal to `INVALID_DRAFT` and `result` equal to `null` can include

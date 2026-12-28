@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 
-test('real hybrid evidence, paired generation, clickable excerpts and revision-safe changes', async ({
+test('real hybrid evidence, single generation, clickable excerpts and revision-safe changes', async ({
   page,
 }) => {
   test.skip(process.env.E2E_OLLAMA !== 'true', 'Requires local MiniLM and Qwen')
@@ -39,15 +39,14 @@ test('real hybrid evidence, paired generation, clickable excerpts and revision-s
   await expect(page.getByRole('dialog').locator('pre')).toContainText(text)
   await button('Close dialog').click()
   await page.screenshot({ path: 'test-results/knowledge.png' })
-  await link('RAG comparison').click()
-  await page.getByLabel('Comparison requirements').fill(prompt)
-  await button('Run comparison').click()
-  await expect(page.getByText(/Model latency ·/)).toHaveCount(2, { timeout: 300000 })
-  expect(results.size).toBe(2)
-  const pair = Array.from(results.values())
-  const withDocs = pair.find((p) => p.context.status === 'RETRIEVED')
-  const baseline = pair.find((p) => p.context.status === 'DISABLED')
-  expect(baseline.context.sources).toHaveLength(0)
+  await link('Generate with AI').click()
+  await page.getByLabel('System requirements').fill(prompt)
+  await button('Generate proposal').click()
+  await expect(button('Approve and save')).toBeVisible({ timeout: 300000 })
+  await expect(page.getByRole('heading', { name: 'Requirements compliance' })).toBeVisible()
+  expect(results.size).toBe(1)
+  const withDocs = Array.from(results.values())[0]
+  expect(withDocs.context.status).toBe('RETRIEVED')
   expect(withDocs.context.sources[0].excerpt).toContain(text)
   const broker = withDocs.graph.nodes.find(
     (n: { componentType: string }) => n.componentType === 'MESSAGE_BROKER',
@@ -67,11 +66,8 @@ test('real hybrid evidence, paired generation, clickable excerpts and revision-s
     withDocs.graph.decisions.find((d: { title: string }) => d.title === 'Asynchronous delivery and retries')
       .evidenceReferences[0].chunkId,
   ).toEqual(withDocs.context.sources[0].chunkId)
-  await writeFile(
-    'test-results/rag-pair.json',
-    JSON.stringify({ prompt, withDocs, baseline }, null, 2) + '\n',
-  )
-  await page.screenshot({ path: 'test-results/rag-comparison.png', fullPage: true })
+  await writeFile('test-results/rag-generation.json', JSON.stringify({ prompt, withDocs }, null, 2) + '\n')
+  await page.screenshot({ path: 'test-results/requirements-compliance.png', fullPage: true })
   await button('D1 · delivery.md').click()
   await expect(page.getByRole('dialog').locator('pre')).toContainText(text)
   await button('Close dialog').click()

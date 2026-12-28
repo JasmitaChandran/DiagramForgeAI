@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Sparkles, Check, Download } from 'lucide-react'
@@ -10,6 +10,7 @@ import { Activity } from './Activity'
 import { DraftFailure, type DraftIssue } from './DraftFailure'
 import { Board } from './Board'
 import { arrange } from './layout'
+import { Checks, RetrievalNote } from './Compliance'
 import { downloadPng } from './png'
 
 const styles = [
@@ -71,7 +72,7 @@ export default function Generate({ project }: { project: Project }) {
     try {
       const result = cancel
         ? await api<Job>(path + '/' + id, 'DELETE')
-        : await api<Job>(path, 'POST', { kind: 'GENERATION', prompt, style })
+        : await api<Job>(path, 'POST', { kind: 'GENERATION', prompt, style, rag: true })
       cache.setQueryData([path, result.id], result)
       sessionStorage.setItem(key, result.id)
       setId(result.id)
@@ -112,8 +113,8 @@ export default function Generate({ project }: { project: Project }) {
             />
           </label>
           <small>
-            {prompt.length} / 4000 · Local inference · Relevant indexed excerpts from {project.name} may be
-            included.
+            {prompt.length} / 4000 · One proposal · Automatically searches indexed evidence in {project.name}.
+            If no evidence is available, generation uses your prompt alone.
           </small>
           <label>
             Architecture style
@@ -186,13 +187,17 @@ function Review({
     queryKey: ['proposal-layout', p.graph.nodes[0].id],
     queryFn: () => arrange(p.graph),
   })
-  const graph = layout.data
+  const [draft, setDraft] = useState<Graph>()
+  const graph = useMemo(
+    () => draft ?? (layout.data && { ...layout.data, requirements: p.requirements }),
+    [draft, layout.data, p.requirements],
+  )
   if (!graph) return layout.isError ? <Failure error={layout.error} retry={layout.refetch} /> : <Busy />
-  const document = {
+  const payload = {
     schemaVersion: 1,
     name: p.name,
     description: p.summary,
-    graph: { ...graph, requirements: p.requirements },
+    graph,
   }
   async function approve() {
     if (
@@ -204,7 +209,7 @@ function Review({
       return
     pending(true)
     try {
-      const model = await api<Architecture>(collection(project.id) + '/import', 'POST', document)
+      const model = await api<Architecture>(collection(project.id) + '/import', 'POST', payload)
       cache.setQueryData([resource(project.id, model.id)], model)
       void cache.invalidateQueries({ queryKey: [collection(project.id)] })
       clear()
@@ -224,7 +229,19 @@ function Review({
             {title(p.style)} · {p.model} · Prompt {p.promptVersion}
           </span>
         </div>
+        <RetrievalNote context={p.context} />
         <p>{p.summary}</p>
+        {draft && (
+          <div className="row spread">
+            <small>
+              Edited draft · Original AI summary, decisions and assumptions may need review. Draft edits last
+              until you leave this page.
+            </small>
+            <button className="btn" disabled={busy} onClick={() => setDraft(undefined)}>
+              Reset draft fixes
+            </button>
+          </div>
+        )}
         {p.warnings?.map((warning) => (
           <strong key={warning}>Review needed · {title(warning)}</strong>
         ))}
@@ -265,6 +282,12 @@ function Review({
               Proposal JSON
             </button>
             <button
+              className="btn"
+              onClick={() => document.getElementById('requirements-checks')?.scrollIntoView()}
+            >
+              Review requirements
+            </button>
+            <button
               className="btn primary"
               disabled={busy || p.warnings?.some((w) => w.startsWith('CONFLICTING_'))}
               onClick={approve}
@@ -276,6 +299,16 @@ function Review({
         </div>
         {!!error && <Failure error={error} />}
       </section>
+      <Checks
+        project={project.id}
+        graph={graph}
+        sources={p.context.sources}
+        blocked={busy}
+        apply={async (next) => {
+          setDraft(next)
+          notify('Fix applied to draft. Review before saving.')
+        }}
+      />
       <div className="proposal-details">
         <section className="card column">
           <h3>User requirements</h3>
@@ -291,7 +324,9 @@ function Review({
               <strong>{n.technology}</strong> ·{' '}
               {n.configuration?.technologyBasis === 'DOCUMENT_REQUIREMENT'
                 ? 'Document requirement'
-                : 'AI recommendation'}
+                : n.configuration?.technologyBasis === 'USER_SELECTION'
+                  ? 'User selection'
+                  : 'AI recommendation'}
               <p>{n.displayName}</p>
               {n.evidenceReferences?.map((ref) => (
                 <Citation key={ref.id} project={project.id} source={ref} />

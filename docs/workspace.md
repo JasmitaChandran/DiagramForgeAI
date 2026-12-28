@@ -21,8 +21,15 @@ changes stay in memory.
 - **Knowledge base** uploads files or text, shows indexing state, searches
   evidence and opens cited excerpts. Reindex and delete act on a single
   document version. See [formats, limits and retention](knowledge.md).
-- **RAG comparison** runs two actual generation jobs with retrieval enabled
-  and disabled. **Evidence changes** checks a saved graph against delivery
+- **Generate with AI** submits one retrieval-enabled job. **Review requirements**
+  opens the compliance checks in the draft. Use **Review fix → Apply to draft**,
+  inspect the updated diagram, then **Approve and save**. Leaving the page
+  discards unsaved corrections to the original job result.
+- **Requirements compliance** checks an existing architecture without generation.
+  From the editor use **Workspace menu → Requirements compliance** for your current
+  branch. Review the source and target, then **Approve and save version**.
+  See [check scope and limitations](knowledge.md#requirements-compliance).
+- **Evidence changes** checks a saved graph against delivery
   requirements. Review the affected links, citations and proposed decision
   before saving. The optional local review provides a recommendation and risk.
 

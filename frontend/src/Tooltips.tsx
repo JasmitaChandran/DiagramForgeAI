@@ -60,7 +60,7 @@ export const tips: Record<string, string> = {
   'Log out': 'End your current session.',
   Dashboard: 'Browse and manage your project architectures.',
   'Generate with AI': 'Turn requirements into a proposed diagram.',
-  'RAG comparison': 'Compare generation with and without project evidence.',
+  'Requirements compliance': 'Check project requirements against the saved graph and review fixes.',
   'Knowledge base': 'Upload and search project documents.',
   Workspace: 'Edit components and connections on the canvas.',
   'Modify with AI': 'Request changes and review their impact.',

@@ -694,3 +694,13 @@ body:has(dialog[open]) {
 .evidence-search .text-link, .generation .text-link { text-align:left; max-width:100%; }
 .evidence-search article { border-top:1px solid var(--line); padding-top:12px; }
 .evidence-search p { color:var(--text); line-height:1.65; }
+
+.checks summary { cursor: pointer; font-weight: 600; }
+.checks [aria-pressed=true] { background: var(--wash); border-color: var(--accent); color: var(--accent); }
+.check-item { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
+.check-item .tag { color: var(--muted); }
+.check-item[data-status=Conflict] .tag { color: var(--bad); }
+.check-item[data-status=Missing] .tag { color: var(--accent); }
+.check-item[data-status=Satisfied] .tag { color: var(--ok); }
+.check-item .tag { background: color-mix(in srgb, currentColor 9%, var(--paper)); }
+.checks .modal-body { display: flex; flex-direction: column; gap: 14px; }
