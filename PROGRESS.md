@@ -1,5 +1,25 @@
 # Delivery record
 
+## Landing page cleanup · 2026-12-28
+
+Removed the GitHub navigation link and hero label from the main application.
+The frontend build, 27 Vitest tests and the Chrome landing preview test at
+desktop and mobile widths passed. Rebuilt the local Compose frontend and
+confirmed health. The separate static portfolio was unchanged.
+
+## Landing page navigation · 2026-12-28
+
+Renamed the signed-out header action to Register and added it to the phone
+menu. Removed the stack section and navigation link. Older bookmarks still
+open the landing page. Service map access moved to the footer. The GitHub
+link and documentation export sections remain unchanged.
+
+Ran `npm --prefix frontend run build` and `npm --prefix frontend test`
+(27 passing), rebuilt the Compose frontend and verified its health. Two
+Chrome Playwright checks passed for the landing page, mobile registration
+link and account journey. Other browser suites were not repeated. A public
+repository URL can be configured when ready.
+
 ## General workspace guidance · 2026-12-28
 
 Removed project-specific suggestions from the first session, form hints,

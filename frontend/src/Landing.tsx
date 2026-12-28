@@ -3,7 +3,6 @@ import { ReactFlowProvider } from '@xyflow/react'
 import {
   ArrowRight,
   ArrowLeft,
-  ArrowUpRight,
   ChevronDown,
   GitBranch,
   GitCompare,
@@ -14,7 +13,6 @@ import {
   Minimize2,
   MousePointer2,
   Play,
-  Layers3,
   Blocks,
   FileText,
   Menu,
@@ -248,7 +246,6 @@ function Preview() {
     </div>
   )
 }
-const github = import.meta.env.VITE_GITHUB_URL as string | undefined
 export default function Landing() {
   const [menu, open] = useState(false)
   const session = useApp((s) => s.session)
@@ -261,14 +258,6 @@ export default function Landing() {
             <a href="#/">Overview</a>
             <a href="#/features">Features</a>
             {!session && <a className="mobile-register" href="#/register">Register</a>}
-            <a
-              href={github?.startsWith('https://github.com/') ? github : 'https://github.com/'}
-              title={github ? 'Repository' : 'GitHub · No project remote configured'}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub <ArrowUpRight />
-            </a>
           </nav>
           <div className="row account">
             <Theme />
@@ -287,10 +276,6 @@ export default function Landing() {
       <main>
         <section className="hero">
           <div className="intro">
-            <div className="eyeline row">
-              <Layers3 />
-              Interactive system design
-            </div>
             <h1>
               Design a system. <em>See how it works.</em>
             </h1>
@@ -339,9 +324,6 @@ export default function Landing() {
       </main>
       <footer className="wrap row spread">
         <Logo />
-        <a href="#/platform" className="row">
-          Explore service map <ArrowUpRight size={16} />
-        </a>
         <a href="#/">Back to top ↑</a>
       </footer>
     </div>

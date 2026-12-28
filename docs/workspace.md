@@ -192,7 +192,4 @@ cache. Appearance, canvas and guide preferences persist in local storage.
 Use a trusted browser and a TLS endpoint before any remote use. User-supplied
 text renders as text. No external model call, analytics or hosted font is needed.
 
-The landing page links to the service map in the footer. The GitHub link opens GitHub’s
-home page by default. To link a published project, set the public build argument
-`VITE_GITHUB_URL` to its HTTPS GitHub URL in the root `.env` and rebuild the
-frontend. Never put credentials in build arguments.
+Open **Settings → Service map and diagnostics** to inspect backend connectivity.
