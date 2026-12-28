@@ -1,5 +1,26 @@
 # Delivery record
 
+## Logout destination · 2026-12-29
+
+Confirmed logout opens the landing page. The expired-session “Log in again”
+action keeps its login destination. Frontend build and 27 unit tests passed.
+Rebuilt the local frontend and verified logout, protected browser history
+and subsequent login in Chrome. Session expiration was not exercised.
+
+## Landing helper text · 2026-12-29
+
+Increased the signup note from 12 to 14 px with balanced wrapping.
+Rebuilt the local frontend and passed the Chrome landing preview test.
+Verified two balanced lines at 390 px.
+
+## Landing navigation alignment · 2026-12-29
+
+Removed the service map footer link while retaining diagnostics in Settings.
+Centered the desktop links, increased their type to 16–18 px and kept both
+links available in the phone menu. The frontend build, 27 unit tests and
+two targeted Chrome tests passed, including the live service map and the
+desktop and mobile landing checks. The local frontend container is healthy.
+
 ## Landing page cleanup · 2026-12-28
 
 Removed the GitHub navigation link and hero label from the main application.

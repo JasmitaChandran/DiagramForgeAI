@@ -47,14 +47,14 @@ export const go = (path: string) => {
 export const base = (project: string) => '/projects/' + project
 export const collection = (project: string) => base(project) + '/architectures'
 export const resource = (p: string, a: string) => collection(p) + '/' + a
-export function logout() {
+export function logout(destination: '' | 'login' = '') {
   sessionStorage.removeItem('df-session')
   Object.keys(sessionStorage)
     .filter((k) => k.startsWith('df-job-'))
     .forEach((k) => sessionStorage.removeItem(k))
   set({ session: null, dirty: false })
   cache.clear()
-  go('login')
+  go(destination)
 }
 export class ApiError extends Error {
   constructor(

@@ -102,7 +102,7 @@ function App() {
               className="btn primary"
               onClick={async () => {
                 if (!useApp.getState().dirty || (await ask('Discard unsaved changes and sign in again?')))
-                  logout()
+                  logout('login')
               }}
             >
               Log in again
