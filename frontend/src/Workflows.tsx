@@ -112,6 +112,7 @@ function Steps({
             <button
               type="button"
               className="icon-btn"
+              data-tip="Remove this step from the workflow."
               aria-label={'Remove ' + prefix.toLowerCase() + ' step ' + (i + 1)}
               onClick={() => change(steps.filter((_, index) => i !== index))}
             >

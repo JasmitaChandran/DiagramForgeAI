@@ -56,7 +56,7 @@ function Inspector({ probes }: { probes: Record<Id, Probe> }) {
         <div className="endpoint flex items-center gap-2">
           <b>GET</b>
           <code>{path}</code>
-          <button className="ml-auto p-1" aria-label="Copy path" onClick={copyPath}>
+          <button className="ml-auto p-1" aria-label="Copy path" data-tip="Copy the service path to the clipboard." onClick={copyPath}>
             {copy === 'Copied' ? <Check size={16} /> : <Clipboard size={16} />}
           </button>
         </div>

@@ -9,6 +9,7 @@ import '../src/app.css'
 import './portfolio.css'
 import { Board, Glyph } from '../src/Board'
 import { IconButton, Theme } from '../src/common'
+import { Tooltips } from '../src/Tooltips'
 import { component, differences, remove, title, type Graph, type Kind, type Point } from '../src/graph'
 import { useApp } from '../src/state'
 import notification from '../../demo-data/notification.json'
@@ -271,4 +272,4 @@ function Portfolio() {
     </main>
   </div>
 }
-createRoot(document.getElementById('root')!).render(<Portfolio />)
+createRoot(document.getElementById('root')!).render(<><Portfolio /><Tooltips /></>)

@@ -27,6 +27,7 @@ import {
   type Group,
 } from './graph'
 import { IconButton } from './common'
+import { componentTips } from './Tooltips'
 import { useApp } from './state'
 
 type Tile = Node<{ node: Component; vertical?: boolean }, 'component'>
@@ -36,7 +37,7 @@ type Item = Tile | Frame
 export function Glyph({ node }: { node: Pick<Component, 'componentType' | 'displayName'> }) {
   const [Icon, color] = visual(node)
   return (
-    <span className={'glyph-box ' + color}>
+    <span className={'glyph-box ' + color} data-tip={componentTips[node.componentType]}>
       <Icon />
     </span>
   )
@@ -76,7 +77,7 @@ function Zoom({ reset }: { reset?: () => void }) {
       <IconButton label="Zoom out" onClick={() => flow.zoomOut()}>
         <Minus />
       </IconButton>
-      <button title="Zoom to 100%" onClick={() => flow.zoomTo(1)}>
+      <button data-tip="Reset zoom to 100%." onClick={() => flow.zoomTo(1)}>
         {Math.round(zoom * 100)}%
       </button>
       <IconButton label="Zoom in" onClick={() => flow.zoomIn()}>

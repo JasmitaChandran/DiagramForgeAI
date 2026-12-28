@@ -51,6 +51,7 @@ import {
   message,
 } from './state'
 import { Logo, Theme, Busy, Failure, IconButton, Modal } from './common'
+import { tips } from './Tooltips'
 import {
   template,
   templates,
@@ -136,6 +137,7 @@ export default function Workspace({ page, project, architecture, branch }: Route
     <a
       key={id}
       className={'side-link ' + (id === page ? 'active' : '')}
+      data-tip={tips[name]}
       href={'#/' + href}
       onClick={() => toggle(false)}
     >

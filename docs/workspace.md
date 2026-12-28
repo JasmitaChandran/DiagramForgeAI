@@ -28,6 +28,9 @@ changes stay in memory.
 
 ## Editing
 
+Hover over an icon briefly or use Tab to focus its control for a short
+description. Press Escape to dismiss the description without losing focus.
+
 Click a library item or drag it onto the canvas. Move a node, select it and
 change its properties. On phones, use the left and right panel buttons. The
 Layers list in Properties also selects elements using the keyboard. Connect

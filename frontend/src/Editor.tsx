@@ -405,6 +405,7 @@ function Canvas({ model: initial, project }: Props) {
         <button
           className="btn"
           aria-label="Run analysis"
+          data-tip="Analyze the saved graph for isolated components."
           disabled={!!busy || !g.nodes.length}
           onClick={() => action('analyze')}
         >
@@ -414,6 +415,7 @@ function Canvas({ model: initial, project }: Props) {
         <button
           className="btn primary"
           aria-label="Save version"
+          data-tip="Save your edits as a new architecture version."
           disabled={!dirty || !!busy}
           onClick={() => action('save')}
         >

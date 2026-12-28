@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import '@xyflow/react/dist/style.css'
 import './style.css'
 import './app.css'
+import { Tooltips } from './Tooltips'
 import { cache, useApp, ask, set, logout } from './state'
 import { Busy, Feedback, Modal } from './common'
 import Landing, { Auth } from './Landing'
@@ -115,6 +116,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={cache}>
       <App />
+      <Tooltips />
     </QueryClientProvider>
   </StrictMode>,
 )

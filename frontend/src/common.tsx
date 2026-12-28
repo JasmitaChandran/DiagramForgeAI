@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { Moon, Sun, X, AlertTriangle, LoaderCircle, RefreshCw, LockKeyhole } from 'lucide-react'
 import { useApp, set, preference, message } from './state'
+import { tips } from './Tooltips'
 
 export function Logo() {
   return (
@@ -17,7 +18,13 @@ export function IconButton({
   ...props
 }: { label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={'icon-btn ' + className} title={label} aria-label={label} type="button" {...props}>
+    <button
+      className={'icon-btn ' + className}
+      data-tip={tips[label] || label}
+      aria-label={label}
+      type="button"
+      {...props}
+    >
       {children}
     </button>
   )

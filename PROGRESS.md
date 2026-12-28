@@ -1,5 +1,14 @@
 # Delivery record
 
+## Icon help · 2026-12-27
+
+Added short descriptions on hover and keyboard focus for icon controls,
+workspace navigation and component glyphs in the editor and portfolio.
+Escape dismisses the tooltip. Rebuilt the local frontend container.
+Both production builds and 16 Vitest cases passed. Chrome passed the
+tooltip, landing page and static portfolio journeys, including disabled
+controls, component hover, keyboard dismissal and canvas editing.
+
 ## Draft diagnostics and repair · 2026-12-27
 
 - Preserved `INVALID_DRAFT` and the compact v1 broker event. Flyway V6
