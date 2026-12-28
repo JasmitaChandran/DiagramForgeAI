@@ -2,15 +2,8 @@ import { useState, useEffect, lazy, Suspense, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   LayoutGrid,
-  Sparkles,
   BookOpen,
-  GitCompare,
-  ClipboardCheck,
   Activity,
-  FileText,
-  Zap,
-  Route as RouteIcon,
-  ScanLine,
   Settings,
   LogOut,
   Plus,
@@ -63,6 +56,8 @@ import {
   type DocumentInfo,
 } from './graph'
 import { EvidenceSearch, GroundChanges } from './Evidence'
+import { QuickStart, Welcome } from './Welcome'
+import { groups, reports, ToolFinder, ToolHelp, toolPath } from './Navigation'
 import { Reports } from './Reports'
 
 const Modify = lazy(() => import('./Modify'))
@@ -75,19 +70,6 @@ const Workflows = lazy(() => import('./Workflows'))
 const Decisions = lazy(() => import('./Decisions'))
 const DecisionIndex = lazy(() => import('./DecisionIndex'))
 type Route = { page: string; project: string; architecture: string; branch: string }
-const reports = [
-  ['compliance', 'Requirements compliance', ClipboardCheck],
-  ['modify', 'Modify with AI', Sparkles],
-  ['ground', 'Evidence changes', BookOpen],
-  ['history', 'Version history', GitBranch],
-  ['decisions', 'Decision records', FileText],
-  ['compare', 'Comparison', GitCompare],
-  ['health', 'Health report', Activity],
-  ['drift', 'Architecture drift', ScanLine],
-  ['workflows', 'Request flows', RouteIcon],
-  ['simulation', 'Failure simulation', Zap],
-  ['documentation', 'Documentation', FileText],
-] as const
 export function Profile() {
   const session = useApp((s) => s.session)!
   return (
@@ -177,11 +159,17 @@ export default function Workspace({ page, project, architecture, branch }: Route
       <aside className="sidebar">
         <Logo />
         {link('dashboard', 'Dashboard', <LayoutGrid />, 'dashboard/' + p)}
-        {link('generate', 'Generate with AI', <Sparkles />, 'generate/' + p)}
-        {link('knowledge', 'Knowledge base', <BookOpen />, 'knowledge/' + p)}
-        <div className="section-title">Architecture</div>
-        {a && link('editor', 'Workspace', <Network />, 'editor/' + p + '/' + a)}
-        {reports.map(([id, name, Icon]) => link(id, name, <Icon />, id + '/' + p + '/' + a))}
+        {current && link('knowledge', 'Knowledge base', <BookOpen />, 'knowledge/' + p)}
+        {current &&
+          groups.map(([group, items]) => {
+            const available = items.filter(([id]) => a || id === 'generate')
+            return available.length ? (
+              <nav key={group} aria-label={group}>
+                <div className="section-title">{group}</div>
+                {available.map(([id, name, Icon]) => link(id, name, <Icon />, toolPath(id, p, a, branch)))}
+              </nav>
+            ) : null
+          })}
         <div className="section-title row spread">
           Projects
           <IconButton label="Add project" onClick={() => create(true)}>
@@ -218,6 +206,7 @@ export default function Workspace({ page, project, architecture, branch }: Route
             </>
           )}
           <div className="ml-auto" />
+          <ToolFinder project={p} architecture={a} branch={branch} />
           <Theme />
           <button className="btn primary" onClick={() => create(true)}>
             <Plus />
@@ -231,10 +220,12 @@ export default function Workspace({ page, project, architecture, branch }: Route
             <Failure error={projects.error} retry={projects.refetch} />
           ) : projects.isPending ? (
             <Busy />
+          ) : !current && !p ? (
+            <Welcome create={() => create(true)} />
           ) : !current ? (
             <div className="empty card">
               <Folder />
-              <h2>{p ? 'Project unavailable' : 'Create your first project'}</h2>
+              <h2>Project unavailable</h2>
               <p>Organize architectures, versions and reference documents in a private project.</p>
               <button className="btn primary" onClick={() => create(true)}>
                 <Plus />
@@ -269,6 +260,7 @@ export default function Workspace({ page, project, architecture, branch }: Route
                   </select>
                 )}
               </div>
+              {a && report && <ToolHelp page={page} />}
               {!a ? (
                 <div className="empty card">
                   Choose a project with an architecture.
@@ -375,6 +367,7 @@ function ProjectDialog({ project, close }: { project?: Project; close: () => voi
 
 function Dashboard({ project, models }: { project: Project; models: Summary[] }) {
   const p = project.id
+  const [startingPoint, setStartingPoint] = useState(-1)
   const [dialog, open] = useState<'create' | 'import' | 'project' | Summary | null>(null)
   const [search, filter] = useState(''),
     [mode, modeSet] = useState('all'),
@@ -435,12 +428,33 @@ function Dashboard({ project, models }: { project: Project; models: Summary[] })
             <Upload />
             Import
           </button>
-          <button className="btn primary" onClick={() => open('create')}>
+          <button
+            className="btn primary"
+            onClick={() => {
+              setStartingPoint(-1)
+              open('create')
+            }}
+          >
             <Plus />
             New architecture
           </button>
         </div>
       </div>
+      {models[0] && (
+        <a className="text-link row resume-project" href={'#/editor/' + p + '/' + models[0].id}>
+          <span className="truncate">Resume {models[0].name}</span>
+          <ArrowRight />
+        </a>
+      )}
+      <QuickStart
+        key={p}
+        project={p}
+        hasModels={!!models.length}
+        start={(i) => {
+          setStartingPoint(i)
+          open('create')
+        }}
+      />
       <div className="row card knowledge-banner">
         <BookOpen />
         <div>
@@ -455,106 +469,116 @@ function Dashboard({ project, models }: { project: Project; models: Summary[] })
                     ' of ' +
                     docs.data.length +
                     ' documents indexed'
-                  : 'No documents uploaded'}
+                  : 'Optional · Add requirements to guide AI and check your design.'}
           </p>
         </div>
         <a href={'#/knowledge/' + p} className="btn small ml-auto">
           Manage <ArrowRight />
         </a>
       </div>
-      <div className="row list-head">
-        <h2>Recent architectures</h2>
-        <div className="ml-auto" />
-        <div className="search">
-          <Search />
-          <input
-            aria-label="Search architectures"
-            placeholder="Search architectures"
-            value={search}
-            onChange={(e) => filter(e.target.value)}
-          />
-        </div>
-        <select value={mode} onChange={(e) => modeSet(e.target.value)} aria-label="Filter architectures">
-          <option value="all">All versions</option>
-          <option value="edited">Revised</option>
-          <option value="new">Initial version</option>
-        </select>
-        <IconButton label={grid ? 'List view' : 'Grid view'} onClick={() => setGrid(!grid)}>
-          {grid ? <List /> : <Grid2x2 />}
-        </IconButton>
-      </div>
-      <div className={grid ? 'model-grid' : 'column'}>
-        {visible.map((m) => (
-          <article key={m.id} className="card model">
-            <a className="model-link" href={'#/editor/' + p + '/' + m.id}>
-              <span className="model-icon">
-                <Network />
-              </span>
-              <div>
-                <h3>{m.name}</h3>
-                <p>{m.description || 'Open architecture'}</p>
-              </div>
-              <ArrowUpRight />
-            </a>
-            <div className="row">
-              <a className="row muted" href={'#/compare/' + p + '/' + m.id}>
-                <GitBranch />
-                main · v{m.revision + 1}
-              </a>
-              <div className="ml-auto" />
-              <IconButton label={'Edit ' + m.name} onClick={() => open(m)}>
-                <Pencil />
-              </IconButton>
-              <IconButton label={'Delete ' + m.name} onClick={() => destroy(m)}>
-                <Trash2 />
-              </IconButton>
+      {!!models.length && (
+        <>
+          <div className="row list-head">
+            <h2>Recent architectures</h2>
+            <div className="ml-auto" />
+            <div className="search">
+              <Search />
+              <input
+                aria-label="Search architectures"
+                placeholder="Search architectures"
+                value={search}
+                onChange={(e) => filter(e.target.value)}
+              />
             </div>
-          </article>
-        ))}
-      </div>
-      {term && results.isFetching ? (
-        <Busy text="Searching…" />
-      ) : term && results.isError ? (
-        <Failure error={results.error} retry={results.refetch} />
-      ) : (
-        !visible.length && (
-          <div className="empty card">
-            <FilePlus2 />
-            <h3>{models.length ? 'No matches' : 'Start your first architecture'}</h3>
-            <p>
-              {models.length
-                ? 'Try a different filter or name.'
-                : 'Start with a blank canvas, use a template or import a JSON graph.'}
-            </p>
-            {!models.length && (
-              <button className="btn" onClick={() => open('create')}>
-                Start designing
-              </button>
-            )}
+            <select value={mode} onChange={(e) => modeSet(e.target.value)} aria-label="Filter architectures">
+              <option value="all">All versions</option>
+              <option value="edited">Revised</option>
+              <option value="new">Initial version</option>
+            </select>
+            <IconButton label={grid ? 'List view' : 'Grid view'} onClick={() => setGrid(!grid)}>
+              {grid ? <List /> : <Grid2x2 />}
+            </IconButton>
           </div>
-        )
+          <div className={grid ? 'model-grid' : 'column'}>
+            {visible.map((m) => (
+              <article key={m.id} className="card model">
+                <a className="model-link" href={'#/editor/' + p + '/' + m.id}>
+                  <span className="model-icon">
+                    <Network />
+                  </span>
+                  <div>
+                    <h3>{m.name}</h3>
+                    <p>{m.description || 'Open architecture'}</p>
+                  </div>
+                  <ArrowUpRight />
+                </a>
+                <div className="row">
+                  <a className="row muted" href={'#/compare/' + p + '/' + m.id}>
+                    <GitBranch />
+                    main · v{m.revision + 1}
+                  </a>
+                  <div className="ml-auto" />
+                  <IconButton label={'Edit ' + m.name} onClick={() => open(m)}>
+                    <Pencil />
+                  </IconButton>
+                  <IconButton label={'Delete ' + m.name} onClick={() => destroy(m)}>
+                    <Trash2 />
+                  </IconButton>
+                </div>
+              </article>
+            ))}
+          </div>
+          {term && results.isFetching ? (
+            <Busy text="Searching…" />
+          ) : term && results.isError ? (
+            <Failure error={results.error} retry={results.refetch} />
+          ) : (
+            !visible.length && (
+              <div className="empty card">
+                <FilePlus2 />
+                <h3>No matches</h3>
+                <p>Try a different filter or name.</p>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    filter('')
+                    modeSet('all')
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )
+          )}
+        </>
       )}
       {dialog === 'project' ? (
         <ProjectDialog project={project} close={() => open(null)} />
       ) : (
-        dialog && <ArchitectureDialog project={p} mode={dialog} close={() => open(null)} />
+        dialog && (
+          <ArchitectureDialog initial={startingPoint} project={p} mode={dialog} close={() => open(null)} />
+        )
       )}
     </>
   )
 }
 
 function ArchitectureDialog({
+  initial,
   project: p,
   mode,
   close,
 }: {
   project: string
+  initial: number
   mode: 'import' | 'create' | Summary
   close: () => void
 }) {
   const [error, fail] = useState<unknown>(),
     [busy, pending] = useState(false)
   const editing = typeof mode === 'object'
+  const [index, chooseTemplate] = useState(initial)
+  const [name, rename] = useState(editing ? mode.name : templates[initial] || '')
   return (
     <Modal
       heading={editing ? 'Edit architecture' : mode === 'import' ? 'Import architecture' : 'New architecture'}
@@ -611,7 +635,8 @@ function ArchitectureDialog({
                 placeholder="Order processing"
                 required
                 maxLength={120}
-                defaultValue={editing ? mode.name : ''}
+                value={name}
+                onChange={(event) => rename(event.target.value)}
               />
             </label>
             <label>
@@ -621,7 +646,15 @@ function ArchitectureDialog({
             {!editing && (
               <label>
                 Starting point
-                <select name="template">
+                <select
+                  name="template"
+                  value={index}
+                  onChange={(event) => {
+                    const next = Number(event.target.value)
+                    if (!name || name === templates[index]) rename(templates[next] || '')
+                    chooseTemplate(next)
+                  }}
+                >
                   <option value="-1">Blank canvas</option>
                   {templates.map((t, i) => (
                     <option key={t} value={i}>
@@ -629,6 +662,13 @@ function ArchitectureDialog({
                     </option>
                   ))}
                 </select>
+                <small>
+                  {[
+                    'A storefront, gateway, checkout services and data stores.',
+                    'Follow events from a publisher through a broker to workers.',
+                    'A browser, application, cache and database. A good first diagram.',
+                  ][index] || 'Add components one at a time in the editor.'}
+                </small>
               </label>
             )}
           </>

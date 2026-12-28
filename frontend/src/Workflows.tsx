@@ -6,6 +6,7 @@ import { api, ask, cache, pages, download, notify, resource, set } from './state
 import { Diagram, VersionPicker, useVersion } from './ExploreShared'
 import { Busy, Failure } from './common'
 import './assessment.css'
+import { reachable } from './routes'
 
 type Interaction = { edgeId: string; label: string; assumedLatencyMs?: number }
 type Branch = { label: string; trigger: 'ALTERNATIVE' | 'ON_FAILURE'; atStep: number; steps: Interaction[] }
@@ -45,6 +46,92 @@ const nextEdges = (g: Graph, previous?: Interaction, origin?: string) => {
   return g.edges.filter((e) => !from || e.sourceNodeId === from)
 }
 
+function PathBuilder({
+  graph,
+  usePath,
+}: {
+  graph: Graph
+  usePath: (name: string, steps: Interaction[]) => void
+}) {
+  const starts = graph.nodes.filter((n) =>
+    graph.edges.some((e) => e.sourceNodeId === n.id && e.targetNodeId !== n.id),
+  )
+  const [start, selectStart] = useState((starts.find((n) => n.componentType === 'CLIENT') || starts[0])?.id)
+  const [choice, selectTarget] = useState('')
+  if (!start) return null
+  const paths = reachable(graph, start)
+  const targets = graph.nodes.filter((n) => paths.has(n.id))
+  const target =
+    targets.find((n) => n.id === choice) || targets.find((n) => n.componentType === 'DATABASE') || targets[0]
+  if (!target) return null
+  const path = paths.get(target.id)!
+  const origin = node(graph, start)
+  return (
+    <div className="path-builder">
+      <strong>Build a path for me</strong>
+      <p>
+        Pick the first and last components. We’ll suggest a short route along your saved arrows. You can edit
+        every step.
+      </p>
+      <div className="explore-grid">
+        <label>
+          Start at
+          <select
+            value={start}
+            onChange={(e) => {
+              selectStart(e.target.value)
+              selectTarget('')
+            }}
+          >
+            {starts.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          End at
+          <select value={target.id} onChange={(e) => selectTarget(e.target.value)}>
+            {targets.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="row">
+        <strong aria-live="polite">
+          {[origin, ...path.map((e) => node(graph, e.targetNodeId))].join(' → ')}
+        </strong>
+        <button
+          className="btn"
+          onClick={() =>
+            usePath(
+              (origin + ' to ' + target.displayName).slice(0, 120),
+              path.map((e) => {
+                const dest = graph.nodes.find((n) => n.id === e.targetNodeId)!
+                const verb =
+                  dest.componentType === 'DATABASE'
+                    ? 'Query '
+                    : dest.componentType === 'CACHE'
+                      ? 'Check '
+                      : dest.componentType === 'MESSAGE_BROKER'
+                        ? 'Publish to '
+                        : 'Call '
+                return { edgeId: e.id, label: (verb + dest.displayName).slice(0, 120) }
+              }),
+            )
+          }
+        >
+          Use suggested path
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function Steps({
   graph,
   steps,
@@ -58,7 +145,11 @@ function Steps({
   origin?: string
   prefix: string
 }) {
-  const addable = nextEdges(graph, steps.at(-1), origin)
+  const last = edge(graph, steps.at(-1)?.edgeId || '')
+  const connected = steps.every((s, i) =>
+    nextEdges(graph, steps[i - 1], origin).some((e) => e.id === s.edgeId),
+  )
+  const addable = connected ? nextEdges(graph, steps.at(-1), origin) : []
   function update(i: number, value: Interaction) {
     change(steps.map((s, index) => (index === i ? value : s)))
   }
@@ -70,7 +161,28 @@ function Steps({
           <div className="workflow-step" key={i}>
             <label>
               {prefix} step {i + 1}
-              <select value={s.edgeId} onChange={(e) => update(i, { ...s, edgeId: e.target.value })}>
+              <select
+                value={s.edgeId}
+                onChange={(e) => {
+                  const next = edge(graph, e.target.value)
+                  const old = edge(graph, s.edgeId)
+                  const auto =
+                    !s.label ||
+                    (old &&
+                      ['Call ', 'Check ', 'Publish to ', 'Query '].some(
+                        (verb) => s.label === (verb + node(graph, old.targetNodeId)).slice(0, 120),
+                      ))
+                  update(i, {
+                    ...s,
+                    edgeId: e.target.value,
+                    label: auto
+                      ? next
+                        ? ('Call ' + node(graph, next.targetNodeId)).slice(0, 120)
+                        : ''
+                      : s.label,
+                  })
+                }}
+              >
                 <option value="">Choose a connection</option>
                 {!options.some((e) => e.id === s.edgeId) && s.edgeId && (
                   <option value={s.edgeId} disabled>
@@ -127,12 +239,35 @@ function Steps({
         disabled={!addable.length || steps.length >= 40}
         onClick={() => {
           const e = addable[0]
-          change([...steps, { edgeId: e.id, label: 'Call ' + node(graph, e.targetNodeId) }])
+          change([...steps, { edgeId: e.id, label: ('Call ' + node(graph, e.targetNodeId)).slice(0, 120) }])
         }}
       >
         <Plus />
         Add {prefix.toLowerCase()} step
       </button>
+      {!connected ? (
+        <p className="path-note" role="status">
+          Choose a connected route for each step. Each arrow must start where the last one ended.
+        </p>
+      ) : (
+        last && (
+          <p className="path-note">
+            {steps.length >= 40 ? (
+              'This path has reached the 40-step limit.'
+            ) : !addable.length ? (
+              <>
+                {node(graph, last.targetNodeId)} has no outgoing connections. The path can end here.
+                {prefix === 'Main' && ' Preview it below, or add a branch to explore a different outcome.'}
+              </>
+            ) : (
+              <>
+                The next step starts at <strong>{node(graph, last.targetNodeId)}</strong>. {addable.length}{' '}
+                {addable.length === 1 ? 'connection is' : 'connections are'} available.
+              </>
+            )}
+          </p>
+        )
+      )}
     </div>
   )
 }
@@ -361,10 +496,13 @@ export default function Workflows({ model }: { model: Architecture }) {
   const graph = version.data?.graph
   const interactions = [...draft.steps, ...draft.branches.flatMap((b) => b.steps)]
   const busy = save.isPending || remove.isPending || preview.isPending
+  const linked = (steps: Interaction[], origin?: string) =>
+    !!graph && steps.every((s, i) => nextEdges(graph, steps[i - 1], origin).some((e) => e.id === s.edgeId))
   const valid =
     !!graph &&
     draft.name.trim() &&
     draft.steps.length > 0 &&
+    linked(draft.steps) &&
     interactions.every(
       (s) =>
         s.edgeId &&
@@ -374,7 +512,10 @@ export default function Workflows({ model }: { model: Architecture }) {
     ) &&
     draft.branches.every(
       (b) =>
-        b.label.trim() && b.atStep < draft.steps.length && (b.trigger === 'ON_FAILURE' || b.steps.length > 0),
+        b.label.trim() &&
+        b.atStep < draft.steps.length &&
+        linked(b.steps, edge(graph, draft.steps[b.atStep].edgeId)?.sourceNodeId) &&
+        (b.trigger === 'ON_FAILURE' || b.steps.length > 0),
     )
   const fault = scenarioTarget && graph ? graph.nodes.find((n) => n.id === scenarioTarget) : null
   const scenario: Scenario | undefined = scenarioTarget
@@ -390,8 +531,8 @@ export default function Workflows({ model }: { model: Architecture }) {
   return (
     <div className="column exploration">
       <p>
-        Design a business request and play its steps through a saved architecture. These paths are design
-        proposals. They are separate from distributed traces.
+        Follow a request through your diagram, like a passenger booking a ride. Playback illustrates your
+        proposed path. It doesn’t send real requests.
       </p>
       <div className="card row flex-wrap">
         <button className="btn" onClick={() => void pick()} disabled={busy}>
@@ -448,7 +589,21 @@ export default function Workflows({ model }: { model: Architecture }) {
           <p>Add a directed connection to the architecture before defining a workflow.</p>
         ) : (
           <>
-            <h2>Main path</h2>
+            {!draft.steps.length && !draft.branches.length && (
+              <PathBuilder
+                key={draft.versionId}
+                graph={graph}
+                usePath={(name, steps) =>
+                  edit({ ...draft, name: draft.name.trim() ? draft.name : name, steps })
+                }
+              />
+            )}
+            <h2>{draft.steps.length ? 'Main path' : 'Build a path manually'}</h2>
+            <p className="path-note">
+              {draft.steps.length
+                ? 'Describe what happens at each step. Leave latency blank unless you want to estimate it.'
+                : 'Add the first connection, then follow the arrows. You can preview before saving.'}
+            </p>
             <Steps
               graph={graph}
               steps={draft.steps}
@@ -524,6 +679,12 @@ export default function Workflows({ model }: { model: Architecture }) {
               <Plus />
               Add branch
             </button>
+            {!!draft.steps.length && (
+              <small>
+                Optional · A branch starts from the sender at the selected step. Use it for an alternative
+                route or an error.
+              </small>
+            )}
             <details className="workflow-branch">
               <summary>Failure scenario</summary>
               <div className="explore-grid">

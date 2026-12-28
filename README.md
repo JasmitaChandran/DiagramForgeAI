@@ -89,9 +89,11 @@ docker compose up --build -d --wait --wait-timeout 180
 ./scripts/smoke.py http://127.0.0.1:5173
 ```
 
-Open [DiagramForge AI](http://127.0.0.1:5173) and choose **Try demo** for a
+Open [DiagramForge AI](http://127.0.0.1:5173) and choose **Walk me through it**
+to follow an order through the example diagram. **Try demo** creates a
 separate temporary login with a real project. Choose **Get started** to
-register a reusable account. For diagnostics, open
+register a reusable account and [build a ride-booking workflow in five steps](docs/workspace.md#first-diagram-in-five-steps).
+For diagnostics, open
 [the service map](http://127.0.0.1:5173/#/platform) or
 [the gateway status route](http://127.0.0.1:8080/api/v1/gateway/status).
 Expect nine long-running containers and a successful, exited `db-init` job.

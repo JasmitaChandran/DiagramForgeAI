@@ -1,5 +1,30 @@
 # Delivery record
 
+## Guided first session · 2026-12-28
+
+Added an interactive landing walkthrough, first-project checklist,
+dashboard shortcuts, editable AI examples, an optional canvas guide,
+task search and expandable instructions on 11 tools. Existing actions
+and routes remain accessible in their project and diagram context. The
+request-flow builder suggests a shortest directed path from the saved
+graph, keeps manual editing and explains where a path ends. The guide in
+[docs/workspace.md](docs/workspace.md) uses the web template to walk through
+a ride request. Its labels are editable examples, with no inferred timings.
+
+Using Node 22, ran `npm --prefix frontend test` (27 passing) and
+`npm --prefix frontend run build` and `build:portfolio` (both passed).
+Rebuilt only the local Compose frontend and confirmed its health.
+The first Playwright run found that the documentation test matched
+collapsed help text. Scoped it to the section picker and verified exports
+and JSON import on rerun. The final `npm --prefix frontend run test:e2e`
+run in Chrome against 127.0.0.1:5173 passed all 20 standard cases with
+7 model cases skipped. The opt-in Chrome run of `rag.spec.ts` with
+`E2E_OLLAMA=true` passed against local retrieval and generation.
+
+No backend change. Other browsers, physical phones, backend suites
+and the six other opt-in model journeys were not checked this phase.
+Next, observe first-time users trying the walkthrough without instructions.
+
 ## Single generation and requirements compliance · 2026-12-28
 
 Retired paired generation in the UI and mapped legacy rag links to the saved

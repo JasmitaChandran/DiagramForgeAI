@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import {
   ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   ChevronDown,
   GitBranch,
@@ -46,11 +47,15 @@ const features = [
     'Project knowledge',
     'Upload project documents, follow their indexing status and inspect references attached to components.',
   ],
-  [GitCompare, 'Change review', 'Review proposals and decisions alongside the system they describe.'],
+  [
+    GitCompare,
+    'AI design review',
+    'Describe a change, inspect its impact and approve the edits you want to keep.',
+  ],
   [
     FileText,
     'Living documentation',
-    'Export a Markdown reference or portable JSON graph from the saved architecture.',
+    'Share a PNG, export editable JSON or turn a saved version into a technical guide.',
   ],
 ] as const
 const stack = [
@@ -124,7 +129,25 @@ function mobilePreview(index: number) {
   })
   return graph
 }
+// Each lesson follows the actual directed edges of one built-in template.
+const walkthroughs = [
+  [
+    [0, 'The shopper submits an order through the gateway.'],
+    [1, 'The gateway sends the request to the order service.'],
+    [3, 'The order service saves the order in PostgreSQL.'],
+  ],
+  [
+    [0, 'The publisher sends a message to the broker.'],
+    [1, 'The broker delivers the message to the indexing worker.'],
+    [3, 'The worker updates the search index.'],
+  ],
+  [
+    [0, 'The browser sends a request to the application.'],
+    [2, 'The application queries its database for saved information.'],
+  ],
+] as const
 function Preview() {
+  const [step, move] = useState(-1)
   const [narrow, setNarrow] = useState(innerWidth <= 680)
   const [index, setIndex] = useState(0),
     [graph, change] = useState(() => (narrow ? mobilePreview(0) : template()))
@@ -133,6 +156,7 @@ function Preview() {
   function choose(i: number) {
     const phone = matchMedia('(max-width:680px)').matches
     setNarrow(phone)
+    move(-1)
     setIndex(i)
     change(phone ? mobilePreview(i) : template(i))
     select([])
@@ -147,6 +171,9 @@ function Preview() {
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   }, [index])
+  const lesson = walkthroughs[index]
+  const current = lesson[step]
+  const active = current && graph.edges[current[0]]
   return (
     <div
       className={'preview' + (expanded ? ' expanded' : '')}
@@ -184,9 +211,47 @@ function Preview() {
           {expanded ? <Minimize2 /> : <Maximize2 />}
         </IconButton>
       </div>
+      <div className="lesson row">
+        <span className="lesson-number">{current ? step + 1 + ' / ' + lesson.length : <Waypoints />}</span>
+        <div aria-live="polite">
+          <strong>{['Follow an order', 'Follow a message', 'Follow a request'][index]}</strong>
+          {current && <p>{current[1]}</p>}
+        </div>
+        <div className="row">
+          {current && (
+            <IconButton label="Previous example step" onClick={() => move(step - 1)}>
+              <ArrowLeft />
+            </IconButton>
+          )}
+          <button
+            className="btn small"
+            onClick={() => {
+              select([])
+              move(step === lesson.length - 1 ? -1 : step + 1)
+            }}
+          >
+            {!current ? 'Walk me through it' : step === lesson.length - 1 ? 'Finish' : 'Next step'}{' '}
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
       <div className="preview-area">
         <ReactFlowProvider key={index + String(narrow)}>
-          <Board vertical={narrow} {...{ graph, change, selection, select }} reset={() => choose(index)} />
+          <Board
+            vertical={narrow}
+            {...{ graph, change, selection, select }}
+            reset={() => choose(index)}
+            animatedEdge={
+              active && !matchMedia('(prefers-reduced-motion: reduce)').matches ? active.id : undefined
+            }
+            highlights={
+              active && {
+                [active.id]: 'flow-active',
+                [active.sourceNodeId]: 'path-focus',
+                [active.targetNodeId]: 'path-focus',
+              }
+            }
+          />
         </ReactFlowProvider>
         <span className="drag-hint row">
           <MousePointer2 />
@@ -237,20 +302,25 @@ export default function Landing() {
           <div className="intro">
             <div className="eyeline row">
               <Layers3 />
-              Architecture intelligence
+              Interactive system design
             </div>
             <h1>
-              Your architecture, <em>visualized.</em>
+              Design a system. <em>See how it works.</em>
             </h1>
             <p>
-              Design, analyze, and version software systems on one interactive canvas. See how every component
-              connects.
+              Describe your idea to AI or draw it yourself. Follow requests, test failures and check your
+              design against project requirements.
             </p>
             <div className="hero-actions row">
-              <a className="btn primary" href={session ? '#/dashboard' : '#/login'}>
-                Launch workspace <ArrowRight />
+              <a className="btn primary" href={session ? '#/generate' : '#/login'}>
+                {session ? 'Design with AI' : 'Launch workspace'} <ArrowRight />
               </a>
               <Demo />
+            </div>
+            <div className="demo-note">
+              {session
+                ? 'Your projects are ready to open.'
+                : 'Try the demo without signing up. Create an account to keep your projects.'}
             </div>
           </div>
           <Preview />
@@ -260,7 +330,7 @@ export default function Landing() {
             <Blocks />
             Features
           </div>
-          <h2>From the first node to the next revision.</h2>
+          <h2>What can you do with a diagram?</h2>
           <div className="feature-grid">
             {features.map(([Icon, name, description]) => (
               <article key={name}>

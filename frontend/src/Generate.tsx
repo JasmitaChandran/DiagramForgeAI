@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Sparkles, Check, Download } from 'lucide-react'
-import { api, base, cache, collection, download, go, notify, resource, ask } from './state'
+import { api, base, cache, collection, download, go, notify, resource, ask, useDocuments } from './state'
 import { title, type Architecture, type Graph, type Project } from './graph'
 import { Busy, Failure } from './common'
 import { Sources, Citation, type EvidenceContext } from './Evidence'
@@ -12,6 +12,21 @@ import { Board } from './Board'
 import { arrange } from './layout'
 import { Checks, RetrievalNote } from './Compliance'
 import { downloadPng } from './png'
+
+const examples = [
+  [
+    'Ride booking',
+    'Design a ride booking app. Passengers request rides, nearby drivers accept them, and both receive trip updates. Show the booking service, location cache and database.',
+  ],
+  [
+    'Online shop',
+    'Design an online shop where shoppers browse products, place orders and pay. Show how orders are stored and confirmation emails are sent.',
+  ],
+  [
+    'Notifications',
+    'Design a notification management system that supports email, SMS and push notifications using asynchronous message processing.',
+  ],
+] as const
 
 const styles = [
   'AUTO',
@@ -51,6 +66,8 @@ export default function Generate({ project }: { project: Project }) {
   const path = base(project.id) + '/jobs'
   const [id, setId] = useState(sessionStorage.getItem(key) || '')
   const [prompt, edit] = useState('')
+  const docs = useDocuments(project.id)
+  const indexed = docs.data?.filter((d) => d.state === 'INDEXED').length
   const [style, choose] = useState(styles[0])
   const [busy, pending] = useState(false)
   const [error, fail] = useState<unknown>()
@@ -101,6 +118,29 @@ export default function Generate({ project }: { project: Project }) {
             void submit()
           }}
         >
+          <div>
+            <h2>What are you building?</h2>
+            <p>Describe who uses it, what they need to do and any technologies you already have in mind.</p>
+          </div>
+          <div className="prompt-ideas">
+            <small>Try an example</small>
+            {examples.map(([name, text]) => (
+              <button
+                type="button"
+                key={name}
+                onClick={async () => {
+                  if (
+                    !prompt.trim() ||
+                    examples.some(([, example]) => example === prompt) ||
+                    (await ask('Replace your current requirements with this example?', 'Use example'))
+                  )
+                    edit(text)
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
           <label>
             System requirements
             <textarea
@@ -112,10 +152,16 @@ export default function Generate({ project }: { project: Project }) {
               placeholder="Describe the system, its users, communication patterns and constraints…"
             />
           </label>
-          <small>
-            {prompt.length} / 4000 · One proposal · Automatically searches indexed evidence in {project.name}.
-            If no evidence is available, generation uses your prompt alone.
-          </small>
+          <div className="row spread">
+            <small>{prompt.length} / 4000</small>
+            <small>
+              {indexed == null
+                ? 'Project documents'
+                : indexed
+                  ? indexed + ' indexed · Relevant excerpts included automatically'
+                  : 'No indexed documents · You can generate from the prompt alone'}
+            </small>
+          </div>
           <label>
             Architecture style
             <select value={style} onChange={(e) => choose(e.target.value)}>
@@ -127,7 +173,7 @@ export default function Generate({ project }: { project: Project }) {
             </select>
           </label>
           <div className="row spread">
-            <p>Review the proposal before creating a new architecture.</p>
+            <p>Keep “Recommend a style” if unsure. You’ll review one draft before saving.</p>
             <button className="btn primary" disabled={!prompt.trim() || busy}>
               <Sparkles />
               Generate proposal

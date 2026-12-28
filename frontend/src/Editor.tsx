@@ -33,6 +33,8 @@ import {
   Menu,
   ShieldCheck,
 } from 'lucide-react'
+import { CanvasGuide } from './Welcome'
+import { ToolFinder } from './Navigation'
 import { arrange } from './layout'
 import { Board, Glyph } from './Board'
 import { Activity } from './Activity'
@@ -86,6 +88,7 @@ export default function Editor(props: Props) {
   )
 }
 const shortcuts = [
+  ['Find a tool', '⌘ / Ctrl K'],
   ['Save', '⌘ / Ctrl S'],
   ['Undo', '⌘ / Ctrl Z'],
   ['Redo', '⌘ / Ctrl Shift Z'],
@@ -101,6 +104,8 @@ const shortcuts = [
 const panels = ['Health issues', 'Analysis', 'Activity', 'Versions']
 function Canvas({ model: initial, project }: Props) {
   const [model, commit] = useState(initial)
+  const [firstVersion] = useState(initial.version.id)
+  const [guide, showGuide] = useState(() => localStorage.getItem('df-canvas-guide') !== 'hidden')
   const [commitText, setCommitText] = useState('')
   const p = project.id,
     a = model.id,
@@ -417,6 +422,7 @@ function Canvas({ model: initial, project }: Props) {
             onChange={(e) => setCommitText(e.target.value)}
           />
         )}
+        <ToolFinder project={p} architecture={a} branch={model.branch.name} />
         <Theme />
         <button
           className="btn"
@@ -600,7 +606,11 @@ function Canvas({ model: initial, project }: Props) {
               <Map />
             </IconButton>
             <div className="ml-auto" />
-            <IconButton label="Download PNG" disabled={!!busy || !g.nodes.length} onClick={() => action('png')}>
+            <IconButton
+              label="Download PNG"
+              disabled={!!busy || !g.nodes.length}
+              onClick={() => action('png')}
+            >
               <ImageDown />
             </IconButton>
             <IconButton label="Export graph" onClick={() => action('export')}>
@@ -631,6 +641,37 @@ function Canvas({ model: initial, project }: Props) {
               </IconButton>
             )}
           </div>
+          {guide && !full && (
+            <CanvasGuide
+              nodes={g.nodes.length}
+              edges={g.edges.length}
+              selected={!!selection.length}
+              dirty={dirty}
+              saved={model.version.id !== firstVersion}
+              explore={'#/workflows/' + suffix + '/' + model.branch.name}
+              close={() => {
+                showGuide(false)
+                localStorage.setItem('df-canvas-guide', 'hidden')
+                fit()
+              }}
+              showParts={() => {
+                showLeft(true)
+                librarySet(0)
+                if (innerWidth <= 1120) showRight(false)
+              }}
+              showTemplates={() => {
+                showLeft(true)
+                librarySet(1)
+                if (innerWidth <= 1120) showRight(false)
+              }}
+              showProperties={() => {
+                if (!selection.length) select([g.nodes[0].id])
+                choose(0)
+                showRight(true)
+                if (innerWidth <= 1120) showLeft(false)
+              }}
+            />
+          )}
           <div ref={box} className="canvas-box">
             <Board
               graph={g}
@@ -756,6 +797,18 @@ function Canvas({ model: initial, project }: Props) {
               <ArrowLeft />
               Project dashboard
             </a>
+            <button
+              className="side-link"
+              onClick={() => {
+                show('')
+                showGuide(true)
+                localStorage.removeItem('df-canvas-guide')
+                fit()
+              }}
+            >
+              Show canvas guide
+            </button>
+            {nav('generate', 'Generate with AI')}
             {nav('knowledge', 'Knowledge base')}
             <a className="side-link" href={'#/compliance/' + suffix + '/' + model.branch.name}>
               Requirements compliance

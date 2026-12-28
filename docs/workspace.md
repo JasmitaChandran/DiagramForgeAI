@@ -4,12 +4,47 @@ Open [the application](http://127.0.0.1:5173/) after starting the stack.
 The [service map](http://127.0.0.1:5173/#/platform) still shows probe results.
 The example on the landing page is an editable preview of a local template.
 Move its components, switch templates and try zoom or fullscreen. Preview
-changes stay in memory.
+changes stay in memory. Choose **Walk me through it** and then **Next step**
+to see which two components are communicating. Try a different preview
+template to follow a message or a browser request.
+
+## First diagram in five steps
+
+1. Sign in, choose **Create project** and name it “Ride booking”.
+   If you already have a project, use **New project**.
+2. Choose **Learn with a template**. Keep **Web application**, name it
+   “Ride Booking App” and click **Create architecture**.
+3. Choose **Inspect**, rename Browser to “Rider” and click **Save version**.
+4. Choose **Trace a request**. Pick **Rider** and **Database**, then choose
+   **Use suggested path**. The steps follow Rider → Application → Database.
+   Name the workflow “Book a ride”. Label the steps “Request a ride” and
+   “Store booking”. Leave the assumed latency blank.
+5. Choose **Preview playback**, review the steps and **Save workflow**.
+   To try the cache route instead, create a new workflow ending at Cache.
+   The suggestions use the shortest directed path in the selected version,
+   up to 40 steps. They illustrate your design and do not measure traffic.
+
+You can also choose **Describe an idea** and try **Ride booking**,
+**Online shop** or **Notifications**. Each example fills the prompt for
+you to edit. Generation starts only when you choose **Generate proposal**.
+Use **Draw from scratch** for a blank canvas.
+
+## Finding tools
+
+The dashboard groups tools under **Design**, **Check & improve** and
+**History & docs**. Tools that need a saved diagram appear once one exists.
+Use **Find a tool** and search for a task like “outage”, “retry” or “PDF”.
+Press Enter for the first result or Tab to choose a different one.
+Open **How to use this tool** for short, page-specific instructions.
+Hide **Quick start** or dismiss the canvas guide when you no longer need
+them. Reopen them with **Show quick start** on the dashboard or **Workspace
+menu → Show canvas guide** in the editor. These preferences stay in this browser.
 
 ## First session
 
-- **Get started** registers a private account. **Launch workspace** opens login
-  or the signed-in dashboard. Use at least 12 characters for the password.
+- **Get started** registers a private account. **Launch workspace** opens login.
+  Use at least 12 characters for the password. When signed in, choose
+  **My projects** for the dashboard or **Design with AI** for generation.
 - **Try demo** creates a separate random account, project and example architecture
   through the same backend as normal users. The demo password is discarded.
   Access ends when the session expires or the tab is closed. Synthetic records
@@ -48,6 +83,7 @@ Drag the frame to move members. Removing a group retains its nodes.
 
 | Action | Shortcut |
 | --- | --- |
+| Find a tool | Ctrl / Cmd + K |
 | Save a version | Ctrl / Cmd + S |
 | Undo or redo | Ctrl / Cmd + Z or Shift + Ctrl / Cmd + Z |
 | Select all components | Ctrl / Cmd + A |
@@ -111,7 +147,7 @@ optional failure scenario and Mermaid export.
 
 The browser stores the short-lived bearer token, login identity and recent
 job IDs in tab-scoped session storage. Logout clears these and the query
-cache. Only appearance and canvas preferences persist in local storage.
+cache. Appearance, canvas and guide preferences persist in local storage.
 Use a trusted browser and a TLS endpoint before any remote use. User-supplied
 text renders as text. No external model call, analytics or hosted font is needed.
 
