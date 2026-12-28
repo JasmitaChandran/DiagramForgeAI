@@ -20,6 +20,7 @@ import {
   Minimize,
   Keyboard,
   Download,
+  ImageDown,
   ChevronUp,
   ChevronDown,
   Search,
@@ -320,6 +321,21 @@ function Canvas({ model: initial, project }: Props) {
             : await api(path + '/export')
         download(model.version.name + (dirty ? '-draft' : '') + '.json', JSON.stringify(doc))
       }
+      if (which === 'png') {
+        pending('Preparing PNG…')
+        const { downloadPng } = await import('./png')
+        await downloadPng(model.version.name, g, dirty ? 'draft' : 'version', model.version.id)
+        notify('PNG ready')
+        if (!dirty) {
+          const history = root + '/documentation/exports'
+          try {
+            await api(history, 'POST', { versionId: model.version.id, format: 'PNG', action: 'DOWNLOAD' })
+            void cache.invalidateQueries({ queryKey: [history] })
+          } catch {
+            notify('PNG ready. Export history could not be updated.')
+          }
+        }
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) stale(true)
       notify(message(e))
@@ -584,6 +600,9 @@ function Canvas({ model: initial, project }: Props) {
               <Map />
             </IconButton>
             <div className="ml-auto" />
+            <IconButton label="Download PNG" disabled={!!busy || !g.nodes.length} onClick={() => action('png')}>
+              <ImageDown />
+            </IconButton>
             <IconButton label="Export graph" onClick={() => action('export')}>
               <Download />
             </IconButton>

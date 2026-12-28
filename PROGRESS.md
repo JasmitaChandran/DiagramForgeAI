@@ -1,5 +1,17 @@
 # Delivery record
 
+## PNG downloads · 2026-12-27
+
+Added full-diagram PNG downloads to the editor, proposal review and static
+demo. Shared the browser renderer with Documentation and included group
+frames. Drafts and proposals are labelled and skip version export history.
+
+Both production builds and all 16 Vitest tests passed. Rebuilt just the
+local frontend container and verified its health. Chrome Playwright passed
+the workspace PNG test (decoded saved and draft files), versioned documentation,
+static portfolio and real local Ollama proposal review through approval.
+Other browsers and the full end-to-end suite were not checked this phase.
+
 ## Icon help · 2026-12-27
 
 Added short descriptions on hover and keyboard focus for icon controls,

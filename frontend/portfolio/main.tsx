@@ -10,6 +10,7 @@ import './portfolio.css'
 import { Board, Glyph } from '../src/Board'
 import { IconButton, Theme } from '../src/common'
 import { Tooltips } from '../src/Tooltips'
+import { downloadPng } from '../src/png'
 import { component, differences, remove, title, type Graph, type Kind, type Point } from '../src/graph'
 import { useApp } from '../src/state'
 import notification from '../../demo-data/notification.json'
@@ -104,6 +105,8 @@ function Canvas() {
         <IconButton label="Undo" disabled={!past.length} onClick={() => { stack(past.slice(0, -1)); select([]); warn('') }}><Undo2 /></IconButton>
         <IconButton label="Delete selection" disabled={!ids.length} onClick={dropSelection}><Trash2 /></IconButton>
         <IconButton label="Reset example" onClick={reset}><RotateCcw /></IconButton>
+        <button className="btn small" aria-label="Download PNG" disabled={!graph.nodes.length}
+          onClick={() => downloadPng(examples[index].name, graph, 'example').catch(() => warn('Could not export PNG.'))}>PNG</button>
         <button className="btn small primary" onClick={() => download(graph, index)}><Download /> JSON</button>
       </div>
       <div className="diagram">

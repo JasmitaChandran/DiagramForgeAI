@@ -29,6 +29,7 @@ export const tips: Record<string, string> = {
   'Snap to grid': 'Align components to the grid as you move them.',
   Minimap: 'Show or hide a small overview of the diagram.',
   'Export graph': 'Download the current diagram as JSON.',
+  'Download PNG': 'Download the full diagram as a PNG image, including unsaved edits.',
   'Keyboard shortcuts': 'View shortcuts for editing the diagram.',
   'Fullscreen canvas': 'Hide the side panels to give the diagram more room.',
   'Exit fullscreen': 'Return to the standard view.',

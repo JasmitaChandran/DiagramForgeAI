@@ -74,7 +74,7 @@
  .portfolio nav { gap:0; justify-content:space-between }
  .portfolio nav button { flex-direction:column; gap:4px; font-size:11px; padding-block:12px }
  .drawing .tools>svg, .drawing .tools .btn svg, .drawing .tools .spacer {display:none}
- .drawing .tools {gap:2px; flex-wrap:nowrap}
+ .drawing .tools {gap:2px; flex-wrap:wrap}
  .drawing .tools select {flex:1; max-width:56%; padding:8px 3px}
  .drawing .tools .btn {padding:0 7px}
  .drawing .tools .icon-btn {width:29px}

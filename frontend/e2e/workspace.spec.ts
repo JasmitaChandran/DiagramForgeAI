@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 
 test.use({ actionTimeout: 7500 })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -8,6 +9,35 @@ const label = (page: Page, name: string) => page.getByLabel(name, { exact: true 
 const shots = async (page: Page, file: string) => {
   await page.screenshot({ path: 'test-results/' + file + '.png' })
 }
+
+test('PNG download captures saved and unsaved diagrams without saving edits', async ({ page }) => {
+  await page.goto('/')
+  await button(page, 'Try demo').click()
+  const capture = async (kind: string) => {
+    const pending = page.waitForEvent('download')
+    await button(page, 'Download PNG').click()
+    const file = await pending
+    expect(file.suggestedFilename()).toContain('-' + kind + '-')
+    const bytes = await readFile(await file.path())
+    expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+    const width = await page.evaluate(async (encoded) => {
+      const data = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
+      const bitmap = await createImageBitmap(new Blob([data], { type: 'image/png' }))
+      const width = bitmap.width
+      bitmap.close()
+      return width
+    }, bytes.toString('base64'))
+    expect(width).toBeGreaterThan(500)
+    return bytes
+  }
+  const history = page.waitForResponse(r => r.url().endsWith('/documentation/exports') && r.request().method() === 'POST')
+  const saved = await capture('version')
+  expect((await history).ok()).toBeTruthy()
+  await button(page, 'Worker').click()
+  const draft = await capture('draft')
+  expect(draft.equals(saved)).toBeFalsy()
+  await expect(button(page, 'Save version')).toBeEnabled()
+})
 
 test('icon descriptions follow pointer and keyboard focus without blocking edits', async ({ page }) => {
   await page.goto('/')

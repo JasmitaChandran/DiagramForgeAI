@@ -293,7 +293,7 @@
   padding-top: 8px;
 }
 .zen .edit-head,
-.zen .edit-tools > *:not([aria-label='Exit fullscreen']) {
+.zen .edit-tools > *:not([aria-label='Exit fullscreen']):not([aria-label='Download PNG']) {
   display: none;
 }
 .zen .edit-tools {

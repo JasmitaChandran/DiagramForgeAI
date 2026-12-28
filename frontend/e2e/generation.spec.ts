@@ -215,6 +215,10 @@ test('real local inference, proposal review, approval and editor persistence', a
     }
   }
   await rendered('.proposal-board')
+  const png = page.waitForEvent('download')
+  await button(page, 'Download PNG').click()
+  expect((await png).suggestedFilename()).toMatch(/-proposal\.png$/)
+  expect(imports).toBe(0)
   await page.screenshot({ path: 'test-results/generation-review.png' })
   await button(page, 'Approve and save').click()
   await expect(page.getByRole('dialog')).toBeVisible()

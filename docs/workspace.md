@@ -51,6 +51,13 @@ Drag the frame to move members. Removing a group retains its nodes.
 | Exit canvas fullscreen | Escape |
 | Show shortcuts | ? |
 
+Choose **Download PNG** beside **Export graph** in the canvas toolbar to
+download the entire diagram, including off-screen components, in a light
+document layout. The image labels unsaved changes as a draft. Downloading
+doesn't save edits or approve a proposal. Only saved canvas exports are
+recorded in the documentation export history. The proposal review page
+also offers **Download PNG**, and the static demo offers **PNG**.
+
 Manual saves submit the whole graph with the last known revision. The
 displayed v1 corresponds to API revision zero. If another writer saves first,
 export the draft as JSON before reloading the newer server version. Local

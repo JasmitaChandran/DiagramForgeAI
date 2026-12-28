@@ -165,9 +165,9 @@ export function useDocuments(p: string) {
     refetchInterval: (q) => (q.state.data?.some((d) => d.state === 'QUEUED') ? 2500 : false),
   })
 }
-export function download(name: string, body: string, type = 'application/json') {
+export function download(name: string, body: string | Blob, type = 'application/json') {
   const link = document.createElement('a')
-  const url = URL.createObjectURL(new Blob([body], { type }))
+  const url = URL.createObjectURL(body instanceof Blob ? body : new Blob([body], { type }))
   link.href = url
   link.download = name
   link.click()

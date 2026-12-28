@@ -26,6 +26,7 @@ import {
   type SimulationEvidence,
 } from './documentEngine'
 import './documentation.css'
+import { rasterize } from './png'
 
 const formats = {
   MARKDOWN: ['Markdown', 'md', 'text/markdown'],
@@ -46,28 +47,6 @@ const scenarioKinds = Object.keys(targets)
 const isLink = (kind: string) => kind === 'NETWORK_TIMEOUT' || kind === 'INCREASED_LATENCY'
 const mime = (format: Format) => formats[format][2]
 
-async function rasterize(image: string) {
-  const url = URL.createObjectURL(new Blob([image], { type: mime('SVG') }))
-  try {
-    const picture = new Image()
-    picture.src = url
-    await picture.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = picture.naturalWidth * 2
-    canvas.height = picture.naturalHeight * 2
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Canvas rendering is unavailable.')
-    context.drawImage(picture, 0, 0, canvas.width, canvas.height)
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the diagram.'))),
-        'image/png',
-      ),
-    )
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}
 function printDocument(content: string) {
   return new Promise<void>((resolve, reject) => {
     const frame = document.createElement('iframe')
@@ -325,12 +304,7 @@ function DocumentEditor({
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': rasterize(data) })])
         else await navigator.clipboard.writeText(data)
       } else if (format === 'PNG') {
-        const url = URL.createObjectURL(await rasterize(data))
-        const a = document.createElement('a')
-        a.href = url
-        a.download = name
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(url), 1000)
+        download(name, await rasterize(data))
       } else download(name, data, mime(format))
       notify(
         action === 'COPY'

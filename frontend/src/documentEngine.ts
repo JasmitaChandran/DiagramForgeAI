@@ -388,12 +388,13 @@ export function graphJson(v: Version) {
     2,
   )
 }
-export function svg(v: Version) {
+export function svg(v: Pick<Version, 'name' | 'graph' | 'id'>, caption = 'Architecture version ' + v.id) {
   const graph = v.graph
-  const minX = Math.min(0, ...graph.nodes.map((n) => n.position.x))
-  const minY = Math.min(0, ...graph.nodes.map((n) => n.position.y))
-  const maxX = Math.max(minX + 480, ...graph.nodes.map((n) => n.position.x + n.dimensions.width))
-  const maxY = Math.max(minY + 220, ...graph.nodes.map((n) => n.position.y + n.dimensions.height))
+  const shapes = [...graph.nodes, ...graph.groups]
+  const minX = shapes.length ? Math.min(...shapes.map((n) => n.position.x)) : 0
+  const minY = shapes.length ? Math.min(...shapes.map((n) => n.position.y)) : 0
+  const maxX = Math.max(minX + 480, ...shapes.map((n) => n.position.x + n.dimensions.width))
+  const maxY = Math.max(minY + 220, ...shapes.map((n) => n.position.y + n.dimensions.height))
   const w = maxX - minX + 56,
     h = maxY - minY + 102
   const scale = Math.min(1, 1600 / w, 1200 / h)
@@ -470,11 +471,16 @@ export function svg(v: Version) {
     '<text x="22" y="27" font-size="19" font-weight="650">' +
     xml(v.name.slice(0, 56)) +
     '</text>' +
-    '<text x="22" y="48" font-size="12">Architecture version ' +
-    xml(v.id) +
+    '<text x="22" y="48" font-size="12">' +
+    xml(caption) +
     '</text><g transform="translate(0,58) scale(' +
     scale +
     ')">' +
+    graph.groups.map(({ position, dimensions, name }) => {
+      const x = position.x - minX + 28
+      const y = position.y - minY + 72
+      return `<rect x="${x}" y="${y}" width="${dimensions.width}" height="${dimensions.height}" rx="12" fill="#f3f6fb" stroke="#97abc6" stroke-dasharray="5 4"/><text x="${x + 10}" y="${y + 17}" font-size="12">${xml(name)}</text>`
+    }).join('') +
     lines.join('') +
     graph.nodes
       .map((n) => {

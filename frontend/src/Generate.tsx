@@ -10,6 +10,7 @@ import { Activity } from './Activity'
 import { DraftFailure, type DraftIssue } from './DraftFailure'
 import { Board } from './Board'
 import { arrange } from './layout'
+import { downloadPng } from './png'
 
 const styles = [
   'AUTO',
@@ -238,6 +239,24 @@ function Review({
             {graph.decisions.length} proposed {graph.decisions.length === 1 ? 'decision' : 'decisions'}
           </small>
           <div className="row">
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={async () => {
+                pending(true)
+                fail(null)
+                try {
+                  await downloadPng(p.name, graph!, 'proposal')
+                } catch (e) {
+                  fail(e)
+                } finally {
+                  pending(false)
+                }
+              }}
+            >
+              <Download />
+              Download PNG
+            </button>
             <button
               className="btn"
               onClick={() => download('proposal.json', JSON.stringify({ ...p, graph }, null, 2))}

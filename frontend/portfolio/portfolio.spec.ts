@@ -5,6 +5,7 @@ test('static project site works inside a repository path with no API calls', asy
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => {
+    if (request.resourceType() === 'image' && request.url().startsWith('blob:http://127.0.0.1:4182/')) return
     if (!request.url().startsWith('http://127.0.0.1:4182/showcase/') ||
       ['fetch', 'xhr', 'eventsource'].includes(request.resourceType())) errors.push(request.url())
   })
@@ -34,6 +35,9 @@ test('static project site works inside a repository path with no API calls', asy
   const file=await pending
   const data=JSON.parse(await readFile(await file.path(),'utf-8'))
   expect(data.graph.nodes.at(-1).displayName).toBe('Local cache')
+  const png = page.waitForEvent('download')
+  await button('Download PNG').click()
+  expect((await readFile(await (await png).path())).subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a')
   await button('Evidence').click()
   await expect(page.getByText(/Recorded AI response/)).toBeVisible()
   await expect(page.getByText(/three retry attempts/).first()).toBeVisible()
