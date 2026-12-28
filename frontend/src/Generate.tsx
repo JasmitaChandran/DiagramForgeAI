@@ -1,8 +1,20 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Sparkles, Check, Download } from 'lucide-react'
-import { api, base, cache, collection, download, go, notify, resource, ask, useDocuments } from './state'
+import {
+  api,
+  base,
+  cache,
+  collection,
+  download,
+  go,
+  notify,
+  resource,
+  ask,
+  useDocuments,
+  useApp,
+} from './state'
 import { title, type Architecture, type Graph, type Project } from './graph'
 import { Busy, Failure } from './common'
 import { Sources, Citation, type EvidenceContext } from './Evidence'
@@ -11,20 +23,21 @@ import { DraftFailure, type DraftIssue } from './DraftFailure'
 import { Board } from './Board'
 import { arrange } from './layout'
 import { Checks, RetrievalNote } from './Compliance'
+import { StepLabel } from './Journey'
 import { downloadPng } from './png'
 
 const examples = [
   [
-    'Ride booking',
-    'Design a ride booking app. Passengers request rides, nearby drivers accept them, and both receive trip updates. Show the booking service, location cache and database.',
+    'Basic flow',
+    'Design a system where users submit data and view saved records. Show how a request moves from a client through an API to a database.',
   ],
   [
-    'Online shop',
-    'Design an online shop where shoppers browse products, place orders and pay. Show how orders are stored and confirmation emails are sent.',
+    'Live updates',
+    'Design a system where users see changes as they happen. Show how updates reach connected clients and how clients catch up after reconnecting.',
   ],
   [
-    'Notifications',
-    'Design a notification management system that supports email, SMS and push notifications using asynchronous message processing.',
+    'Background tasks',
+    'Design a system that accepts tasks, queues them for background processing and lets users check progress. Show how workers handle failures.',
   ],
 ] as const
 
@@ -65,10 +78,18 @@ export default function Generate({ project }: { project: Project }) {
   const key = 'df-job-generation-' + project.id
   const path = base(project.id) + '/jobs'
   const [id, setId] = useState(sessionStorage.getItem(key) || '')
-  const [prompt, edit] = useState('')
+  const guided = useApp((s) => s.guided)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const promptKey = 'df-job-prompt-' + project.id
+  const styleKey = 'df-job-style-' + project.id
+  const [prompt, update] = useState(() => sessionStorage.getItem(promptKey) || '')
+  function edit(value: string) {
+    update(value)
+    sessionStorage.setItem(promptKey, value)
+  }
   const docs = useDocuments(project.id)
   const indexed = docs.data?.filter((d) => d.state === 'INDEXED').length
-  const [style, choose] = useState(styles[0])
+  const [style, choose] = useState(() => sessionStorage.getItem(styleKey) || styles[0])
   const [busy, pending] = useState(false)
   const [error, fail] = useState<unknown>()
   const job = useQuery({
@@ -82,6 +103,11 @@ export default function Generate({ project }: { project: Project }) {
     sessionStorage.removeItem(key)
     setId('')
     fail(null)
+  }
+  function approved() {
+    sessionStorage.removeItem(promptKey)
+    sessionStorage.removeItem(styleKey)
+    reset()
   }
   async function submit(cancel = false) {
     pending(true)
@@ -103,7 +129,10 @@ export default function Generate({ project }: { project: Project }) {
   return (
     <div className="generation column">
       <div className="row spread">
-        <h1>{proposal ? 'Review proposal' : 'Generate architecture'}</h1>
+        <div>
+          <StepLabel step={2} />
+          <h1>{proposal ? 'Review proposal' : 'Generate architecture'}</h1>
+        </div>
         {id && (terminal(job.data) || job.isError) && (
           <button className="btn" onClick={reset}>
             {proposal ? 'Dismiss proposal' : 'New request'}
@@ -120,10 +149,18 @@ export default function Generate({ project }: { project: Project }) {
         >
           <div>
             <h2>What are you building?</h2>
-            <p>Describe who uses it, what they need to do and any technologies you already have in mind.</p>
+            <p>
+              {guided ? (
+                <>
+                  Describe your system in <strong>System requirements</strong> or choose a starting point below and adapt it to your needs.
+                </>
+              ) : (
+                'Describe who uses it, what they need to do and any technologies you already have in mind.'
+              )}
+            </p>
           </div>
           <div className="prompt-ideas">
-            <small>Try an example</small>
+            <small>Start with</small>
             {examples.map(([name, text]) => (
               <button
                 type="button"
@@ -133,8 +170,10 @@ export default function Generate({ project }: { project: Project }) {
                     !prompt.trim() ||
                     examples.some(([, example]) => example === prompt) ||
                     (await ask('Replace your current requirements with this example?', 'Use example'))
-                  )
+                  ) {
                     edit(text)
+                    field.current?.focus()
+                  }
                 }}
               >
                 {name}
@@ -145,11 +184,17 @@ export default function Generate({ project }: { project: Project }) {
             System requirements
             <textarea
               required
+              ref={field}
+              autoFocus={guided}
               maxLength={4000}
               rows={6}
               value={prompt}
               onChange={(e) => edit(e.target.value)}
-              placeholder="Describe the system, its users, communication patterns and constraints…"
+              placeholder={
+                guided
+                  ? 'Who will use the system? What should they be able to do? Include any requirements or constraints.'
+                  : 'Describe the system, its users, communication patterns and constraints…'
+              }
             />
           </label>
           <div className="row spread">
@@ -164,7 +209,13 @@ export default function Generate({ project }: { project: Project }) {
           </div>
           <label>
             Architecture style
-            <select value={style} onChange={(e) => choose(e.target.value)}>
+            <select
+              value={style}
+              onChange={(e) => {
+                choose(e.target.value)
+                sessionStorage.setItem(styleKey, e.target.value)
+              }}
+            >
               {styles.map((s) => (
                 <option key={s} value={s}>
                   {s === 'AUTO' ? 'Recommend a style' : title(s)}
@@ -173,7 +224,16 @@ export default function Generate({ project }: { project: Project }) {
             </select>
           </label>
           <div className="row spread">
-            <p>Keep “Recommend a style” if unsure. You’ll review one draft before saving.</p>
+            <p>
+              {guided ? (
+                <>
+                  {style === 'AUTO' && 'Unsure about style? Keep the default. '}
+                  Click <strong>Generate proposal</strong> to review a draft.
+                </>
+              ) : (
+                'Keep “Recommend a style” if unsure. You’ll review one draft before saving.'
+              )}
+            </p>
             <button className="btn primary" disabled={!prompt.trim() || busy}>
               <Sparkles />
               Generate proposal
@@ -182,8 +242,17 @@ export default function Generate({ project }: { project: Project }) {
         </form>
       ) : (
         <>
+          {guided && (
+            <p role="status">
+              {proposal
+                ? 'Check the diagram and review requirements. Choose Approve and save, then Create architecture to open the editor.'
+                : job.isError || terminal(job.data)
+                  ? 'Choose New request to edit the description, or go back to the dashboard to use a template.'
+                  : 'Your diagram will appear here automatically. Follow the job activity below.'}
+            </p>
+          )}
           {job.isError && <Failure error={job.error} retry={job.refetch} />}
-          {proposal?.graph && <Review proposal={proposal} project={project} clear={reset} />}
+          {proposal?.graph && <Review proposal={proposal} project={project} clear={approved} />}
           {job.data?.failure === 'INVALID_DRAFT' ? (
             <DraftFailure issues={job.data.diagnostics} />
           ) : (
@@ -213,6 +282,18 @@ export default function Generate({ project }: { project: Project }) {
         </>
       )}
       {!!error && <Failure error={error} />}
+      {guided && !proposal && (
+        <div className="row spread generation-options">
+          <a className="text-link" href={'#/dashboard/' + project.id}>
+            Back to starting options
+          </a>
+          {!id && (
+            <a className="text-link" href={'#/knowledge/' + project.id}>
+              Add reference documents
+            </a>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -226,6 +307,8 @@ function Review({
   project: Project
   clear: () => void
 }) {
+  const guided = useApp((s) => s.guided)
+  const approval = useRef<HTMLButtonElement>(null)
   const [selection, select] = useState<string[]>([])
   const [busy, pending] = useState(false)
   const [error, fail] = useState<unknown>()
@@ -336,6 +419,7 @@ function Review({
             <button
               className="btn primary"
               disabled={busy || p.warnings?.some((w) => w.startsWith('CONFLICTING_'))}
+              ref={approval}
               onClick={approve}
             >
               <Check />
@@ -355,6 +439,17 @@ function Review({
           notify('Fix applied to draft. Review before saving.')
         }}
       />
+      {guided && (
+        <button
+          className="text-link back-to-proposal"
+          onClick={() => {
+            approval.current?.scrollIntoView({ block: 'center' })
+            approval.current?.focus({ preventScroll: true })
+          }}
+        >
+          Return to diagram and approval
+        </button>
+      )}
       <div className="proposal-details">
         <section className="card column">
           <h3>User requirements</h3>

@@ -71,6 +71,7 @@ test('real hybrid evidence, single generation, clickable excerpts and revision-s
   await button('D1 · delivery.md').click()
   await expect(page.getByRole('dialog').locator('pre')).toContainText(text)
   await button('Close dialog').click()
+  await page.getByRole('button', { name: 'All tools', exact: true }).click()
   await link('Evidence changes').click()
   await page.getByLabel('Ask local AI to review the change').check()
   await button('Find supported changes').click()

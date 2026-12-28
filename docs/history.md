@@ -10,7 +10,7 @@ the two AI workflows.
 1. Choose **New branch**, enter `experimental`, then **Edit branch**.
    Choose **Branch here** on any earlier commit to start from that version.
    Branches share their starting snapshot and have independent revision counters.
-2. Rename Order Service to Checkout Service. Add a commit message in the
+2. Rename Core Service to Processing Service. Add a commit message in the
    editor and save. The branch badge opens the [timeline](images/timeline.png).
    **New commit** creates a named checkpoint of the current graph. Version
    name and description are stored as `label` and `notes`, independently of

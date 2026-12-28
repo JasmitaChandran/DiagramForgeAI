@@ -274,7 +274,7 @@ function NodeForm({
             Business workflow
             <input
               maxLength={120}
-              placeholder="e.g. Checkout"
+              placeholder="Enter a workflow name"
               value={n.configuration?.workflow || ''}
               onChange={(e) =>
                 update({ ...n, configuration: { ...n.configuration, workflow: e.target.value } })
@@ -432,7 +432,7 @@ function EdgeForm({ edge: e, g, update }: { edge: Link; g: Graph; update: (e: Li
             Business workflow
             <input
               value={facts.workflow || ''}
-              placeholder="e.g. Place order"
+              placeholder="Describe the interaction"
               maxLength={120}
               onChange={(ev) => changeFacts({ workflow: ev.target.value || undefined })}
             />

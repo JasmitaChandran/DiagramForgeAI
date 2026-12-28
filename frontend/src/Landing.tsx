@@ -18,7 +18,6 @@ import {
   Blocks,
   FileText,
   Menu,
-  Box,
   Waypoints,
 } from 'lucide-react'
 import { Board } from './Board'
@@ -58,18 +57,6 @@ const features = [
     'Share a PNG, export editable JSON or turn a saved version into a technical guide.',
   ],
 ] as const
-const stack = [
-  'Java 21',
-  'Spring Boot',
-  'PostgreSQL',
-  'RabbitMQ',
-  'Valkey',
-  'React',
-  'TypeScript',
-  'React Flow',
-  'ELK.js',
-  'Docker',
-]
 export function Demo({ label = 'Try demo' }: { label?: string }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>()
@@ -132,9 +119,9 @@ function mobilePreview(index: number) {
 // Each lesson follows the actual directed edges of one built-in template.
 const walkthroughs = [
   [
-    [0, 'The shopper submits an order through the gateway.'],
-    [1, 'The gateway sends the request to the order service.'],
-    [3, 'The order service saves the order in PostgreSQL.'],
+    [0, 'The client sends a request to the gateway.'],
+    [1, 'The gateway sends the request to the core service.'],
+    [3, 'The core service saves the data in PostgreSQL.'],
   ],
   [
     [0, 'The publisher sends a message to the broker.'],
@@ -214,7 +201,7 @@ function Preview() {
       <div className="lesson row">
         <span className="lesson-number">{current ? step + 1 + ' / ' + lesson.length : <Waypoints />}</span>
         <div aria-live="polite">
-          <strong>{['Follow an order', 'Follow a message', 'Follow a request'][index]}</strong>
+          <strong>{['Follow a request', 'Follow a message', 'Follow a request'][index]}</strong>
           {current && <p>{current[1]}</p>}
         </div>
         <div className="row">
@@ -273,7 +260,7 @@ export default function Landing() {
           <nav className={menu ? 'show' : ''} onClick={() => open(false)}>
             <a href="#/">Overview</a>
             <a href="#/features">Features</a>
-            <a href="#/stack">Tech stack</a>
+            {!session && <a className="mobile-register" href="#/register">Register</a>}
             <a
               href={github?.startsWith('https://github.com/') ? github : 'https://github.com/'}
               title={github ? 'Repository' : 'GitHub · No project remote configured'}
@@ -288,7 +275,7 @@ export default function Landing() {
             <i className="rule" />
             {!session && <a href="#/login">Log in</a>}
             <a className="btn ink" href={session ? '#/dashboard' : '#/register'}>
-              {session ? 'Dashboard' : 'Get started'}
+              {session ? 'Dashboard' : 'Register'}
               <ArrowRight />
             </a>
             <IconButton label="Navigation menu" className="mob" onClick={() => open(!menu)}>
@@ -318,9 +305,17 @@ export default function Landing() {
               <Demo />
             </div>
             <div className="demo-note">
-              {session
-                ? 'Your projects are ready to open.'
-                : 'Try the demo without signing up. Create an account to keep your projects.'}
+              {session ? (
+                'Your projects are ready to open.'
+              ) : (
+                <>
+                  New here?{' '}
+                  <a className="text-link" href="#/register">
+                    Create your first project
+                  </a>{' '}
+                  or try the demo without signing up.
+                </>
+              )}
             </div>
           </div>
           <Preview />
@@ -341,26 +336,12 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <section className="stack" id="stack">
-          <div className="wrap">
-            <div className="eyeline row">
-              <Box />
-              Technology stack
-            </div>
-            <h2>Built to run on your hardware.</h2>
-            <div>
-              {stack.map((name) => (
-                <span key={name}>{name}</span>
-              ))}
-            </div>
-            <a href="#/platform" className="btn">
-              Explore service map <ArrowUpRight />
-            </a>
-          </div>
-        </section>
       </main>
       <footer className="wrap row spread">
         <Logo />
+        <a href="#/platform" className="row">
+          Explore service map <ArrowUpRight size={16} />
+        </a>
         <a href="#/">Back to top ↑</a>
       </footer>
     </div>
@@ -379,7 +360,9 @@ export function Auth({ register }: { register: boolean }) {
         <img src="/mark.svg" alt="" width="40" />
         <h1>{register ? 'Create an account' : 'Welcome back'}</h1>
         <p>
-          {register ? 'Start a private architecture workspace.' : 'Log in to your DiagramForge workspace.'}
+          {register
+            ? 'After signing up, click Create project to start your first diagram.'
+            : 'Log in to your DiagramForge workspace.'}
         </p>
         <form
           className="column"

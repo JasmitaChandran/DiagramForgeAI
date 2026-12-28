@@ -642,8 +642,7 @@ body:has(.expanded) {
   width: 100%;
   height: 100%;
 }
-.features,
-.stack {
+.features {
   text-align: center;
   padding-block: 95px;
 }
@@ -671,27 +670,14 @@ body:has(.expanded) {
   width: 24px;
   height: 24px;
 }
-.stack {
-  background: var(--bg);
-}
-.stack .wrap > div:nth-child(3) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  max-width: 700px;
-  justify-content: center;
-  margin: 0 auto 36px;
-}
-.stack span {
-  padding: 8px 16px;
-  border-radius: 7px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  font-size: 15px;
-  font-weight: 550;
-}
 .landing footer {
-  height: 100px;
+  min-height: 100px;
+  padding-block: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.marketing nav .mobile-register {
+  display: none;
 }
 @media (max-width: 975px) {
   .marketing nav {
@@ -729,6 +715,9 @@ body:has(.expanded) {
   .preview-head .branch,
   .preview-head .rule {
     display: none;
+  }
+  .marketing nav .mobile-register {
+    display: flex;
   }
   .marketing nav.show {
     display: flex;
@@ -809,8 +798,7 @@ body:has(.expanded) {
   .board .minimap {
     display: none;
   }
-  .features,
-  .stack {
+  .features {
     padding-block: 56px;
   }
   .feature-grid {

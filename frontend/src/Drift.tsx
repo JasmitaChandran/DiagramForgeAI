@@ -412,7 +412,7 @@ export default function Drift({ model }: { model: Architecture }) {
                 value={entity}
                 maxLength={80}
                 onChange={(e) => setEntity(e.target.value)}
-                placeholder="e.g. notifications"
+                placeholder="Enter the service name"
               />
             </label>
           )}

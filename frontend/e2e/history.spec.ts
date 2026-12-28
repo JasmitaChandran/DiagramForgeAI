@@ -22,7 +22,7 @@ test('branch edits, three-way conflict resolution, visible semantic diff and app
   await expect(branch).toHaveValue('experimental')
   async function rename(name: string) {
     await link(page, 'Edit branch').click()
-    await page.locator('.tile').getByText('Order Service', { exact: true }).click()
+    await page.locator('.tile').getByText('Core Service', { exact: true }).click()
     await label(page, 'Display name').fill(name)
     await label(page, 'Commit message').fill('Rename to ' + name)
     // Delay the real commit until the previous branch's save message has cleared.
@@ -77,7 +77,7 @@ test('branch edits, three-way conflict resolution, visible semantic diff and app
   await expect(page.locator('.timeline article')).toHaveCount(5)
   await expect(page.getByText('Recovery checkpoint')).toBeVisible()
   await link(page, 'Edit branch').click()
-  await expect(page.locator('.tile').getByText('Order Service')).toBeVisible()
+  await expect(page.locator('.tile').getByText('Core Service')).toBeVisible()
 })
 test('accepted decision memory, async lookup and explicit AI supersession', async ({ page }) => {
   test.skip(process.env.E2E_OLLAMA !== 'true', 'Requires enabled local Ollama')
@@ -105,6 +105,7 @@ test('accepted decision memory, async lookup and explicit AI supersession', asyn
     await button(page, 'Find decisions').click()
     await expect(link(page, 'Use RabbitMQ')).toBeVisible({ timeout: 1200 })
   }).toPass({ timeout: 10000 })
+  await page.getByRole('button', { name: 'All tools', exact: true }).click()
   await link(page, 'Modify with AI').click()
   await label(page, 'Requested change').fill('Replace RabbitMQ with Kafka.')
   await button(page, 'Propose changes').click()

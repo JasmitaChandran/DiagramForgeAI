@@ -20,7 +20,7 @@ test('audit coverage, editable rubric and isolated simulation across saved versi
     page.getByLabel(name, { exact: true }).or(page.getByRole('combobox', { name, exact: true }))
   await page.goto('/')
   await button('Try demo').click()
-  await page.locator('.editor .tile').getByText('Orders DB').click()
+  await page.locator('.editor .tile').getByText('Primary DB').click()
   await page.getByText('Runtime metadata', { exact: true }).click()
   await field('Deployment').check()
   await page.getByRole('spinbutton', { name: /replicas/i }).fill('2')

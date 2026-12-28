@@ -10,6 +10,7 @@ type Session = { accessToken: string; email: string; demo: boolean; expires: num
 type Question = { text: string; action: string; done: (answer: boolean) => void }
 type State = {
   session: Session | null
+  guided: boolean
   dark: boolean
   snap: boolean
   minimap: boolean
@@ -19,6 +20,7 @@ type State = {
 }
 export const useApp = create<State>(() => ({
   session: import.meta.env.MODE === 'portfolio' ? null : JSON.parse(sessionStorage.getItem('df-session') || 'null'),
+  guided: localStorage.getItem('df-guided') !== 'false',
   dark: localStorage.getItem('df-dark') === 'true',
   snap: localStorage.getItem('df-snap') !== 'false',
   minimap: localStorage.getItem('df-minimap') !== 'false',
@@ -27,7 +29,7 @@ export const useApp = create<State>(() => ({
   question: null,
 }))
 export const set = useApp.setState
-export function preference(key: 'dark' | 'snap' | 'minimap', value: boolean) {
+export function preference(key: 'guided' | 'dark' | 'snap' | 'minimap', value: boolean) {
   localStorage.setItem('df-' + key, String(value))
   set({ [key]: value })
 }
@@ -129,7 +131,7 @@ export async function authenticate(mode: 'login' | 'register' | 'demo', email = 
     const architecture = await api<Architecture>(collection(project.id) + '/import', 'POST', {
       schemaVersion: 1,
       name: templates[0],
-      description: 'Checkout and payment services',
+      description: 'Request routing, storage and messaging',
       graph: template(),
     })
     await cache.invalidateQueries({ queryKey: ['/projects'] })

@@ -109,7 +109,7 @@ test('live local documentation commentary uses the saved version and constrained
   test.setTimeout(120000)
   await open(page)
   await btn(page, 'Evidence, simulation and commentary').click()
-  await page.getByLabel('Component to explain').selectOption({ label: 'Order Service' })
+  await page.getByLabel('Component to explain').selectOption({ label: 'Core Service' })
   await btn(page, 'Generate commentary').click()
   await expect(page.getByText(/qwen3:4b-instruct · prompt v6/)).toBeVisible({ timeout: 90000 })
   await expect(page.getByText(/The selected component (has|lists|declares)/)).toBeVisible()

@@ -4,6 +4,7 @@ import { title, type Architecture, type Version, type Issue, type Graph } from '
 import { api, download, resource } from './state'
 import { Busy, Failure } from './common'
 import { lazy, Suspense } from 'react'
+import { Guide } from './Journey'
 import { Audit } from './Audit'
 import { Simulation } from './Simulation'
 
@@ -133,6 +134,30 @@ export function Reports({ model, page }: { model: Architecture; page: string }) 
           Open workspace <ArrowRight />
         </a>
       </div>
+      {page === 'documentation' ? (
+        <Guide step={6} action="Back to dashboard" href={'dashboard/' + model.projectId}>
+          Choose a saved version and an export format. Select PNG for a diagram or Markdown for a written
+          guide, then click Download.
+        </Guide>
+      ) : (
+        <Guide
+          step={5}
+          action="Next · Export"
+          href={'documentation/' + model.projectId + '/' + model.id + '/' + model.branch.name}
+        >
+          {page === 'simulation' ? (
+            'Choose a failure scenario and a target, then click Run simulation to see the affected components.'
+          ) : (
+            <>
+              Read the rule checks below. To try an outage, open{' '}
+              <a className="text-link" href={'#/simulation/' + model.projectId + '/' + model.id}>
+                Failure simulation
+              </a>
+              .
+            </>
+          )}
+        </Guide>
+      )}
       {page === 'simulation' ? (
         <SimulationPage key={model.version.id} model={model} />
       ) : page === 'documentation' ? (

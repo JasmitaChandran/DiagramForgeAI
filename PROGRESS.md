@@ -1,5 +1,58 @@
 # Delivery record
 
+## General workspace guidance · 2026-12-28
+
+Removed project-specific suggestions from the first session, form hints,
+guided workflow, landing walkthrough and workspace guide. The three editable
+starters now describe common interaction patterns. The default template and
+new demo sessions use generic service labels. Existing saved names, drafts
+and recorded data are unchanged.
+
+Node 22 checks passed with `npm --prefix frontend test` (27 tests), `run build`
+and `run build:portfolio`. Rebuilt the local frontend and verified its Compose
+health. Chrome passed `test:portfolio` and 22 standard `test:e2e` cases with one
+worker. Seven opt-in cases were skipped by default. Separately ran both live
+AI editing and documentation checks successfully with `E2E_OLLAMA=true`.
+The other five model cases and backend suites were not repeated. Next,
+verify the starter wording with first-time users across different domains.
+
+## Guided navigation and full tool access · 2026-12-28
+
+Added a six-step workspace plan from project creation to export. Guided is
+the default. All tools opens the previous grouped sidebar in place and
+remembers the preference in this browser. Existing editor panels, tool
+search, dashboard actions, imports and advanced routes remain available.
+The plan highlights the current task and the next action. It does not
+record completion or require visiting every page. Generation prompts and
+styles survive project and document navigation in the same tab, scoped by
+project and cleared on approval or sign-out. See the
+[ride booking guide](docs/workspace.md#guided-workspace).
+
+Verified with Node 22 and the local Compose stack.
+
+- `npm --prefix frontend test` passed all 27 tests. Both `npm --prefix frontend run build`
+  and `npm --prefix frontend run build:portfolio` passed. Vite warned about
+  bundle size and a React compiler runtime directive.
+- Rebuilt the frontend alone with the host Ollama Compose override.
+  Its health check passed. `PW_CHANNEL=chrome E2E_BASE_URL=http://127.0.0.1:5173 npm --prefix frontend run test:e2e -- --workers=1`
+  passed 22 standard cases, including the 16 original sidebar destinations,
+  phone navigation, proposal fixes with a mocked job and a real saved
+  workflow through playback, health and documentation.
+- Extended the tests further for project switching and returning to a
+  submitted job. The return test initially targeted a pre-review link.
+  Corrected it to use Dashboard and reran `compliance.spec.ts journey.spec.ts`
+  with all four passing. The proposal still submits only one job.
+- A two-worker rerun hit the gateway login rate limit. Kept the policy
+  unchanged. The final single-worker rerun passed all 22 standard cases.
+- Ran all seven opt-in Chrome cases separately with `E2E_OLLAMA=true`.
+  All seven passed with local inference, including retrieval, approval,
+  cancellation, decision conflicts, selective edits and documentation.
+
+No backend changes. Backend suites, physical phones and other browsers
+were outside this check. Next, observe a first-time user completing the
+guided path without help and verify keyboard and screen-reader navigation
+on additional browsers.
+
 ## Guided first session · 2026-12-28
 
 Added an interactive landing walkthrough, first-project checklist,

@@ -36,7 +36,7 @@ remain as historical evaluation data.
 1. For a saved example, open **Try demo**, then **Workspace menu → Knowledge base**.
    Upload a Markdown document containing “Apache Kafka must be used. RabbitMQ must
    not be used.” Wait for **Indexed**.
-2. Open **Requirements compliance** for the E-commerce platform. The example
+2. Open **All tools → Requirements compliance** for the demo diagram. The example
    uses RabbitMQ. Filter **Conflict**, open the cited excerpt and inspect
    **Review fix** on the Kafka row. Review affected links and any accepted ADRs.
 3. Cancel to leave the graph untouched or choose **Approve and save version**.
@@ -49,11 +49,9 @@ remain as historical evaluation data.
    **Reset draft fixes** restores the proposal. **Approve and save** creates
    the architecture. Review the original generated prose separately.
 
-For a ride-booking exercise, upload [these fictional requirements](../demo-data/ride-booking-requirements.md)
-to a practice project and check a Web application template. Review the cache
-choice and missing broker. After adding Kafka, check the newly created
-event link for retries and a dead-letter queue. The graph cannot prove
-that a passenger can see a driver on a map, so review that behavior manually.
+For another exercise, upload a document with your own storage and messaging
+requirements. Check a saved diagram and inspect the relevant connections
+for retry and dead-letter policies. Review business behavior manually.
 
 Checks run in the browser on graph metadata, extracted requirements, accepted
 decisions in that graph and scoped evidence. A proposal uses its job snapshot.

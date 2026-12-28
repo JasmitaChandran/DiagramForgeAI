@@ -20,7 +20,7 @@ test('single default RAG job, prompt fallback, draft fix and explicit creation',
     id,
     state: 'SUCCEEDED',
     result: {
-      name: 'Ride booking',
+      name: 'Basic flow',
       model: 'test',
       promptVersion: 'test',
       style: 'MONOLITH',
@@ -44,11 +44,20 @@ test('single default RAG job, prompt fallback, draft fix and explicit creation',
       body: 'data: {"seq":1,"state":"SUCCEEDED","changedAt":"2026-01-01T00:00:00Z"}\n\n',
     }),
   )
-  await page.getByLabel('System requirements').fill('Design ride booking. Must use Kafka.')
+  await page.getByLabel('System requirements').fill('Design a messaging system. Must use Kafka.')
   await button('Generate proposal').click()
   await expect(page.getByText(/No matching indexed evidence/)).toBeVisible()
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(page.locator('.journey [aria-current=step]')).toContainText('Create a diagram')
+  await page.getByRole('link', { name: 'Return to request' }).click()
   await button('Review fix').click()
   await button('Apply to draft').click()
+  await button('All tools').click()
+  await expect(button('Download PNG')).toBeVisible()
+  await expect(button('Proposal JSON')).toBeVisible()
+  await button('Guided').click()
+  await button('Return to diagram and approval').click()
+  await expect(button('Approve and save')).toBeFocused()
   await expect(page.locator('.proposal-board .tile')).toHaveCount(5)
   await expect(button('Satisfied 1')).toBeVisible()
   expect(imports).toBe(0)
@@ -82,6 +91,7 @@ test('indexed source to reviewed version, cancel, approve, recheck and reload', 
     if (r.url().endsWith('/commits')) commits++
     if (r.url().endsWith('/jobs')) jobs++
   })
+  await page.getByRole('button', { name: 'All tools', exact: true }).click()
   await link('Requirements compliance').click()
   await expect(button('Conflict 2')).toBeVisible()
   await button('requirements.md · v1').first().click()

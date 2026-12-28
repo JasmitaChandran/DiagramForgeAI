@@ -56,6 +56,7 @@ import {
   type DocumentInfo,
 } from './graph'
 import { EvidenceSearch, GroundChanges } from './Evidence'
+import { Journey, NavigationMode, Guide, StepLabel, hasGeneration } from './Journey'
 import { QuickStart, Welcome } from './Welcome'
 import { groups, reports, ToolFinder, ToolHelp, toolPath } from './Navigation'
 import { Reports } from './Reports'
@@ -97,6 +98,7 @@ export function Profile() {
   )
 }
 export default function Workspace({ page, project, architecture, branch }: Route) {
+  const guided = useApp((s) => s.guided)
   const [menu, toggle] = useState(false)
   const [creating, create] = useState(false)
   const projects = useProjects()
@@ -154,13 +156,25 @@ export default function Workspace({ page, project, architecture, branch }: Route
     </select>
   )
   return (
-    <div className={'shell ' + (menu ? 'show-menu' : '')}>
+    <div className={'shell ' + (guided ? 'guided ' : '') + (menu ? 'show-menu' : '')}>
       {menu && <button aria-label="Close navigation" className="shade" onClick={() => toggle(false)} />}
       <aside className="sidebar">
         <Logo />
-        {link('dashboard', 'Dashboard', <LayoutGrid />, 'dashboard/' + p)}
+        <NavigationMode />
+        {guided ? (
+          <Journey
+            page={page}
+            project={current?.id || ''}
+            architecture={current ? a : ''}
+            branch={branch}
+            close={() => toggle(false)}
+          />
+        ) : (
+          link('dashboard', 'Dashboard', <LayoutGrid />, 'dashboard/' + p)
+        )}
         {current && link('knowledge', 'Knowledge base', <BookOpen />, 'knowledge/' + p)}
-        {current &&
+        {!guided &&
+          current &&
           groups.map(([group, items]) => {
             const available = items.filter(([id]) => a || id === 'generate')
             return available.length ? (
@@ -208,7 +222,7 @@ export default function Workspace({ page, project, architecture, branch }: Route
           <div className="ml-auto" />
           <ToolFinder project={p} architecture={a} branch={branch} />
           <Theme />
-          <button className="btn primary" onClick={() => create(true)}>
+          <button className={guided ? 'btn' : 'btn primary'} onClick={() => create(true)}>
             <Plus />
             New project
           </button>
@@ -341,13 +355,14 @@ function ProjectDialog({ project, close }: { project?: Project; close: () => voi
           }
         }}
       >
+        {!project && <StepLabel step={1} />}
         <label>
           Project name
           <input
             name="name"
             required
             maxLength={120}
-            placeholder="Commerce platform"
+            placeholder="Enter a project name"
             defaultValue={project?.name}
           />
         </label>
@@ -366,7 +381,10 @@ function ProjectDialog({ project, close }: { project?: Project; close: () => voi
 }
 
 function Dashboard({ project, models }: { project: Project; models: Summary[] }) {
+  const guided = useApp((s) => s.guided)
   const p = project.id
+  const resumeRequest = guided && hasGeneration(p)
+  const resumeDiagram = guided && !resumeRequest
   const [startingPoint, setStartingPoint] = useState(-1)
   const [dialog, open] = useState<'create' | 'import' | 'project' | Summary | null>(null)
   const [search, filter] = useState(''),
@@ -429,7 +447,7 @@ function Dashboard({ project, models }: { project: Project; models: Summary[] })
             Import
           </button>
           <button
-            className="btn primary"
+            className={guided ? 'btn' : 'btn primary'}
             onClick={() => {
               setStartingPoint(-1)
               open('create')
@@ -440,15 +458,32 @@ function Dashboard({ project, models }: { project: Project; models: Summary[] })
           </button>
         </div>
       </div>
+      {resumeRequest && (
+        <Guide step={2} action="Return to request" href={'generate/' + p}>
+          You have a generation request in this tab. Check its status or review the proposal.
+        </Guide>
+      )}
       {models[0] && (
-        <a className="text-link row resume-project" href={'#/editor/' + p + '/' + models[0].id}>
-          <span className="truncate">Resume {models[0].name}</span>
-          <ArrowRight />
-        </a>
+        <div className={resumeDiagram ? 'journey-tip' : ''}>
+          {resumeDiagram && (
+            <div>
+              <StepLabel step={3} />
+              <p>Resume your diagram to edit it, or start another one below.</p>
+            </div>
+          )}
+          <a
+            className={resumeDiagram ? 'btn primary row resume-current' : 'text-link row resume-project'}
+            href={'#/editor/' + p + '/' + models[0].id}
+          >
+            <span className="truncate">Resume {models[0].name}</span>
+            <ArrowRight />
+          </a>
+        </div>
       )}
       <QuickStart
         key={p}
         project={p}
+        resumeRequest={resumeRequest}
         hasModels={!!models.length}
         start={(i) => {
           setStartingPoint(i)
@@ -622,6 +657,7 @@ function ArchitectureDialog({
           }
         }}
       >
+        {!editing && <StepLabel step={2} />}
         {mode === 'import' ? (
           <label>
             Graph JSON · schema version 1<input type="file" name="file" accept=".json" required />
@@ -632,7 +668,7 @@ function ArchitectureDialog({
               Architecture name
               <input
                 name="name"
-                placeholder="Order processing"
+                placeholder="Enter an architecture name"
                 required
                 maxLength={120}
                 value={name}
@@ -664,7 +700,7 @@ function ArchitectureDialog({
                 </select>
                 <small>
                   {[
-                    'A storefront, gateway, checkout services and data stores.',
+                    'A client, gateway, two services, an event bus and data stores.',
                     'Follow events from a publisher through a broker to workers.',
                     'A browser, application, cache and database. A good first diagram.',
                   ][index] || 'Add components one at a time in the editor.'}
@@ -736,6 +772,9 @@ function Knowledge({ project: p }: { project: string }) {
           Upload document
         </button>
       </div>
+      <Guide step={2} action="Continue to diagram" href={'generate/' + p}>
+        Documents are optional. Choose Upload document, then wait for Indexed to use it in your design.
+      </Guide>
       <Suspense fallback={<Busy />}>
         <DecisionIndex project={p} />
       </Suspense>

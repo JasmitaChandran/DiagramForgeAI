@@ -47,7 +47,7 @@ function App() {
     }
     window.addEventListener('hashchange', handle)
     window.addEventListener('beforeunload', unload)
-    if (route === 'features' || route === 'stack') document.getElementById(route)?.scrollIntoView()
+    if (route === 'features') document.getElementById(route)?.scrollIntoView()
     else window.scrollTo(0, 0)
     return () => {
       window.removeEventListener('hashchange', handle)

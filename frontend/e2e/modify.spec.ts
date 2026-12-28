@@ -20,13 +20,13 @@ test('scoped AI edits, impact, selective approval and rejection on a saved graph
     })
     await expect(page.getByRole('alert')).toHaveCount(0)
   }
-  await modify('Add Redis caching to Order Service.')
+  await modify('Add Redis caching to Core Service.')
   await expect(page.getByLabel('Original architecture').locator('.tile')).toHaveCount(7)
   await expect(page.getByLabel('Proposed architecture').locator('.tile')).toHaveCount(8)
   await expect(page.locator('.react-flow__node.added')).toHaveCount(1)
   await expect(page.locator('.react-flow__edge.added')).toHaveCount(1)
   await expect(page.locator('.react-flow__node.added .tile')).toHaveCSS('border-top-color', 'rgb(8, 126, 89)')
-  await expect(page.getByText('Web Client → API Gateway → Order Service')).toHaveCount(2)
+  await expect(page.getByText('Web Client → API Gateway → Core Service')).toHaveCount(2)
   const decision = page.getByRole('checkbox', { name: /Add Decision/i })
   await decision.click()
   await expect(decision).not.toBeChecked()
@@ -55,7 +55,7 @@ test('scoped AI edits, impact, selective approval and rejection on a saved graph
   await expect(page.getByText('Proposal rejected')).toBeVisible()
   await link('Workspace').click()
   await expect(page.locator('.editor .tile').getByText('RabbitMQ')).toHaveCount(1)
-  await modify('Remove Orders DB.')
+  await modify('Remove Primary DB.')
   await expect(page.locator('.react-flow__node.removed')).toHaveCount(1)
   await expect(page.locator('.react-flow__node.removed .tile')).toHaveCSS(
     'border-top-color',

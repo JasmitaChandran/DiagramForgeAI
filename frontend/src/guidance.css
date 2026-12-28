@@ -403,3 +403,243 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* The guided rail is an alternative way to reach the same workspace routes. */
+.view-mode {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  margin-bottom: 10px;
+}
+.view-mode button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.view-mode svg {
+  width: 15px;
+  height: 15px;
+}
+.view-mode button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 1px 3px #0b14331a;
+}
+.view-mode button:hover {
+  color: var(--accent);
+}
+.sidebar .journey .section-title {
+  margin: 8px 10px;
+}
+.journey {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+}
+.journey li {
+  position: relative;
+}
+.journey li:not(:last-child):before {
+  content: '';
+  width: 1px;
+  height: calc(100% - 26px);
+  background: var(--line);
+  position: absolute;
+  top: calc(50% + 13px);
+  left: 22px;
+  pointer-events: none;
+}
+.journey li > * {
+  padding: 9px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--text);
+}
+.journey li > div {
+  color: var(--muted);
+  font-weight: 450;
+}
+.journey li b {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}
+.journey li small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  margin-top: 1px;
+  color: var(--muted);
+}
+.journey li a:hover {
+  background: var(--hover);
+}
+.journey li[aria-current='step'] > * {
+  color: var(--accent);
+  background: var(--wash);
+  font-weight: 650;
+}
+.journey li[aria-current='step'] b {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.journey p {
+  font-size: 12px;
+  margin: 9px 10px 2px;
+}
+.step-label {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.start-instruction {
+  font-size: 14px;
+  line-height: 1.65;
+  margin-top: 8px;
+}
+.welcome .start-instruction {
+  margin-block: 16px 22px;
+}
+.start-instruction strong {
+  color: var(--text);
+}
+.guided .start-grid .start-action:first-child {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.guided .start-grid .start-action:first-child b {
+  font-weight: 650;
+}
+.start-action b.start-primary {
+  background: var(--blue);
+  color: white;
+  border-radius: 8px;
+  padding: 9px 13px;
+  width: fit-content;
+  margin-top: 10px;
+}
+.guided .start-action:hover {
+  outline: 1px solid var(--tone);
+}
+.journey-tip {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--wash) 62%, var(--paper));
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.column > .journey-tip {
+  margin-bottom: 0;
+}
+.journey-tip > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.journey-tip p {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+}
+.journey-tip .step-label {
+  margin-bottom: 4px;
+}
+.resume-current {
+  max-width: min(100%, 330px);
+  min-width: 0;
+}
+.canvas-guide .step-label {
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+.canvas-guide .guide-actions a {
+  color: var(--accent);
+}
+.guided .generation:has(.prompt-ideas) {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.guided .generation:has(.prompt-ideas) form {
+  padding: clamp(16px, 3vw, 32px);
+}
+.guided .generation textarea {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 14px;
+}
+.guided .generation .prompt-ideas button {
+  padding: 7px 13px;
+}
+.guided .generation form .row p {
+  flex: 1 1 260px;
+}
+.generation-options,
+.back-to-proposal {
+  font-size: 13px;
+  text-align: left;
+}
+@media (max-height: 800px) {
+  .journey li > * {
+    padding-block: 6px;
+  }
+  .guided .sidebar .section-title {
+    margin-top: 12px;
+  }
+  .guided .sidebar .logo {
+    padding-block: 15px;
+  }
+  .guided .generation textarea {
+    height: 135px;
+  }
+}
+@media (max-width: 720px) {
+  .journey-tip {
+    padding: 14px;
+  }
+  .guided .generation form .btn.primary {
+    width: 100%;
+  }
+  .guided .generation textarea {
+    height: 135px;
+  }
+  .guided .generation .prompt-ideas button {
+    padding: 6px 9px;
+  }
+  .guided .generation .prompt-ideas small {
+    width: 100%;
+  }
+  .canvas-guide .step-label {
+    font-size: 10px;
+  }
+}

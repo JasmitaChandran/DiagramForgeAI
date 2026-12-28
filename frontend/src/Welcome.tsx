@@ -1,40 +1,49 @@
 import { ArrowRight, BookOpen, Check, LayoutTemplate, MousePointer2, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { IconButton } from './common'
+import { StepLabel } from './Journey'
+import { useApp } from './state'
 import { templates } from './graph'
 
 export function Welcome({ create }: { create: () => void }) {
+  const guided = useApp((s) => s.guided)
   return (
     <section className="card welcome">
-      <div className="tag">Getting started</div>
+      {guided ? <StepLabel step={1} /> : <div className="tag">Getting started</div>}
       <h1>Create your first project</h1>
       <p>
-        A project keeps your diagrams, documents and design decisions together. Start with a name like “Ride
-        booking”.
+        A project keeps your diagrams, documents and design decisions together.
       </p>
-      <ol>
-        <li>
-          <span>1</span>
-          <div>
-            <strong>Name your project</strong>
-            <p>You can rename it later.</p>
-          </div>
-        </li>
-        <li>
-          <span>2</span>
-          <div>
-            <strong>Choose a starting point</strong>
-            <p>Describe an idea, pick a template or draw your own system.</p>
-          </div>
-        </li>
-        <li>
-          <span>3</span>
-          <div>
-            <strong>Explore your design</strong>
-            <p>Follow a request, test an outage and share a diagram.</p>
-          </div>
-        </li>
-      </ol>
+      {guided ? (
+        <p className="start-instruction">
+          Click <strong>Create project</strong>, type a name in <strong>Project name</strong> and confirm.
+          You’ll choose how to build your diagram next.
+        </p>
+      ) : (
+        <ol>
+          <li>
+            <span>1</span>
+            <div>
+              <strong>Name your project</strong>
+              <p>You can rename it later.</p>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <strong>Choose a starting point</strong>
+              <p>Describe an idea, pick a template or draw your own system.</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <strong>Explore your design</strong>
+              <p>Follow a request, test an outage and share a diagram.</p>
+            </div>
+          </li>
+        </ol>
+      )}
       <button className="btn primary" onClick={create}>
         Create project <ArrowRight />
       </button>
@@ -43,6 +52,7 @@ export function Welcome({ create }: { create: () => void }) {
 }
 
 export function QuickStart({
+  resumeRequest,
   project,
   start,
   hasModels,
@@ -50,7 +60,9 @@ export function QuickStart({
   project: string
   start: (index: number) => void
   hasModels: boolean
+  resumeRequest: boolean
 }) {
+  const guided = useApp((s) => s.guided)
   const [hidden, hide] = useState(hasModels && localStorage.getItem('df-hide-start') === 'yes')
   function toggle() {
     localStorage.setItem('df-hide-start', hidden ? 'no' : 'yes')
@@ -58,6 +70,7 @@ export function QuickStart({
   }
   return (
     <section className="start-options">
+      {!hasModels && !resumeRequest && <StepLabel step={2} />}
       <div className="row spread">
         {hidden ? (
           <button className="text-link row" onClick={toggle}>
@@ -75,16 +88,27 @@ export function QuickStart({
           </>
         )}
       </div>
+      {guided && !hidden && !hasModels && !resumeRequest && (
+        <p className="start-instruction">
+          New here? Choose <strong>Describe an idea</strong> to write what your app should do. To learn
+          without AI, choose a template.
+        </p>
+      )}
       {!hidden && (
         <div className="start-grid">
           <a className="card start-action" href={'#/generate/' + project}>
             <span>
               <Sparkles />
             </span>
-            <strong>Describe an idea</strong>
-            <p>Use a sample prompt or your own words. Review the AI draft before saving.</p>
-            <b>
-              Generate a diagram <ArrowRight />
+            <strong>{resumeRequest ? 'Continue your request' : 'Describe an idea'}</strong>
+            <p>
+              {resumeRequest
+                ? 'Open the current generation job to review its progress or start again.'
+                : 'Use a sample prompt or your own words. Review the AI draft before saving.'}
+            </p>
+            <b className={guided && !hasModels && !resumeRequest ? 'start-primary' : ''}>
+              {resumeRequest ? 'View request' : guided ? 'Write requirements' : 'Generate a diagram'}{' '}
+              <ArrowRight />
             </b>
           </a>
           <button className="card start-action" onClick={() => start(2)}>
@@ -136,6 +160,7 @@ export function CanvasGuide({
   selected: boolean
   explore: string
 }) {
+  const guided = useApp((s) => s.guided)
   const step = nodes < 2 ? 0 : !edges ? 1 : dirty ? 2 : saved ? 3 : selected ? 1 : 0
   const lessons = [
     nodes === 1
@@ -160,8 +185,9 @@ export function CanvasGuide({
   ]
   return (
     <div className="canvas-guide row">
-      <span className="guide-count">{step === 3 ? <Check /> : step + 1 + '/3'}</span>
+      {!guided && <span className="guide-count">{step === 3 ? <Check /> : step + 1 + '/3'}</span>}
       <div aria-live="polite">
+        <StepLabel step={3} />
         <strong>{lessons[step][0]}</strong>
         <p>{lessons[step][1]}</p>
       </div>
@@ -176,7 +202,7 @@ export function CanvasGuide({
             {nodes >= 2 ? 'Inspect' : 'Library'}
           </button>
         )}
-        {step === 3 && !!edges && (
+        {(step === 3 || (guided && !dirty)) && !!edges && (
           <a className="btn small" href={explore}>
             Trace a request
           </a>

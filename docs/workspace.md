@@ -8,32 +8,73 @@ changes stay in memory. Choose **Walk me through it** and then **Next step**
 to see which two components are communicating. Try a different preview
 template to follow a message or a browser request.
 
+## Guided workspace
+
+**Guided** opens by default. The numbered plan highlights the current task.
+You can skip ahead once you have a saved diagram. On a phone, use **Open
+navigation** at the top left to see the plan. Switch to **All tools** at
+any time in the sidebar to show the original tool groups on the same page.
+This browser remembers your choice. In the full-screen editor, **Workspace
+menu** opens the project links and **Project dashboard** returns to the plan.
+
+Start with your own requirements.
+
+1. **Choose a project.** Click **Create your first project** and register, or
+   use **Launch workspace** to log in. Choose **Create project** (or **New
+   project**), enter a name in **Project name** and click **Create project**.
+2. **Create a diagram.** Choose **Describe an idea → Write requirements**.
+   Describe the users, actions and constraints in **System requirements**
+   or choose an editable starting point. Optionally use **Add reference documents**, wait for
+   indexing and choose **Continue to diagram**. Click **Generate proposal**.
+   Use **Review requirements** to inspect gaps and review any fixes. When
+   satisfied, choose **Approve and save → Create architecture**. You can
+   dismiss the proposal instead. If local inference is unavailable, use
+   **Back to starting options** and try the template walkthrough below.
+3. **Edit and save.** Choose **Inspect**, select a component and change its
+   **Display name** under **Properties**. Click **Save version**. With a
+   saved connection, choose **Trace a request** to continue.
+4. **Follow a request.** Name the action you want to trace. Choose connected endpoints
+   under **Start at** and **End at**. Click **Use suggested path**, edit
+   the labels, then choose **Preview playback** and **Save workflow**.
+5. **Check the design.** Choose **Next · Check design** to inspect the health
+   findings on main. Optionally open **Failure simulation** to try an outage.
+6. **Export your work.** Choose **Next · Export**, select a saved version
+   and choose an **Export format**. Use **Download Markdown** for a written
+   guide or select PNG to download the diagram.
+
+The prompt and style are stored per project in this tab until approval or
+sign-out. Use **Return to request** on the dashboard to revisit a submitted
+job. Switching navigation modes keeps the current page and its edits open.
+Save edits before leaving a page.
+
 ## First diagram in five steps
 
-1. Sign in, choose **Create project** and name it “Ride booking”.
+To follow a fixed example without AI, use the web application template.
+
+1. Sign in, choose **Create project** and enter a name.
    If you already have a project, use **New project**.
-2. Choose **Learn with a template**. Keep **Web application**, name it
-   “Ride Booking App” and click **Create architecture**.
-3. Choose **Inspect**, rename Browser to “Rider” and click **Save version**.
-4. Choose **Trace a request**. Pick **Rider** and **Database**, then choose
-   **Use suggested path**. The steps follow Rider → Application → Database.
-   Name the workflow “Book a ride”. Label the steps “Request a ride” and
-   “Store booking”. Leave the assumed latency blank.
+2. Choose **Learn with a template**. Keep **Web application**, enter an
+   architecture name and click **Create architecture**.
+3. Choose **Inspect**, rename Browser to “Client” and click **Save version**.
+4. Choose **Trace a request**. Pick **Client** and **Database**, then choose
+   **Use suggested path**. The steps follow Client → Application → Database.
+   Name the workflow and label the steps “Submit data” and “Store data”. Leave the assumed latency blank.
 5. Choose **Preview playback**, review the steps and **Save workflow**.
    To try the cache route instead, create a new workflow ending at Cache.
    The suggestions use the shortest directed path in the selected version,
    up to 40 steps. They illustrate your design and do not measure traffic.
 
-You can also choose **Describe an idea** and try **Ride booking**,
-**Online shop** or **Notifications**. Each example fills the prompt for
+You can also choose **Describe an idea** and try **Basic flow**,
+**Live updates** or **Background tasks**. Each example fills the prompt for
 you to edit. Generation starts only when you choose **Generate proposal**.
 Use **Draw from scratch** for a blank canvas.
 
 ## Finding tools
 
-The dashboard groups tools under **Design**, **Check & improve** and
+Choose **All tools** in the sidebar for **Design**, **Check & improve** and
 **History & docs**. Tools that need a saved diagram appear once one exists.
-Use **Find a tool** and search for a task like “outage”, “retry” or “PDF”.
+In either mode use **Find a tool** (⌘K or Ctrl+K) and search for a task
+like “outage”, “retry” or “PDF”.
 Press Enter for the first result or Tab to choose a different one.
 Open **How to use this tool** for short, page-specific instructions.
 Hide **Quick start** or dismiss the canvas guide when you no longer need
@@ -42,7 +83,7 @@ menu → Show canvas guide** in the editor. These preferences stay in this brows
 
 ## First session
 
-- **Get started** registers a private account. **Launch workspace** opens login.
+- **Register** registers a private account. **Launch workspace** opens login.
   Use at least 12 characters for the password. When signed in, choose
   **My projects** for the dashboard or **Design with AI** for generation.
 - **Try demo** creates a separate random account, project and example architecture
@@ -151,7 +192,7 @@ cache. Appearance, canvas and guide preferences persist in local storage.
 Use a trusted browser and a TLS endpoint before any remote use. User-supplied
 text renders as text. No external model call, analytics or hosted font is needed.
 
-There is no repository remote in this checkout. The GitHub link opens GitHub's
+The landing page links to the service map in the footer. The GitHub link opens GitHub’s
 home page by default. To link a published project, set the public build argument
 `VITE_GITHUB_URL` to its HTTPS GitHub URL in the root `.env` and rebuild the
 frontend. Never put credentials in build arguments.

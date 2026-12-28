@@ -2,7 +2,7 @@
 
 Enable the [local Ollama runtime](generation.md#local-runtime). Open a saved
 architecture, save any canvas edits, and choose **AI assistant → Modify with AI**.
-In the included demo, try **Add Redis caching to Order Service**. The separate
+In the included demo, try **Add Redis caching to Core Service**. The separate
 [recorded request](../demo-data/change-review.json) uses a Template Service.
 
 1. Describe one change and name its target. Choose **Propose changes**.

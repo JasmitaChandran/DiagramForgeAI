@@ -6,6 +6,7 @@ import { api, ask, cache, pages, download, notify, resource, set } from './state
 import { Diagram, VersionPicker, useVersion } from './ExploreShared'
 import { Busy, Failure } from './common'
 import './assessment.css'
+import { Guide, StepLabel } from './Journey'
 import { reachable } from './routes'
 
 type Interaction = { edgeId: string; label: string; assumedLatencyMs?: number }
@@ -531,7 +532,8 @@ export default function Workflows({ model }: { model: Architecture }) {
   return (
     <div className="column exploration">
       <p>
-        Follow a request through your diagram, like a passenger booking a ride. Playback illustrates your
+        <StepLabel step={4} />
+        Choose where a request starts and ends. Playback illustrates your
         proposed path. It doesn’t send real requests.
       </p>
       <div className="card row flex-wrap">
@@ -560,7 +562,7 @@ export default function Workflows({ model }: { model: Architecture }) {
               value={draft.name}
               maxLength={120}
               onChange={(e) => edit({ ...draft, name: e.target.value })}
-              placeholder="e.g. Send notification"
+              placeholder="Name the action you want to trace"
             />
           </label>
           <VersionPicker
@@ -586,7 +588,15 @@ export default function Workflows({ model }: { model: Architecture }) {
         ) : !graph ? (
           <Busy />
         ) : !graph.edges.length ? (
-          <p>Add a directed connection to the architecture before defining a workflow.</p>
+          <>
+            <p>Add a directed connection to the architecture before defining a workflow.</p>
+            <a
+              className="text-link"
+              href={'#/editor/' + model.projectId + '/' + model.id + '/' + model.branch.name}
+            >
+              Return to the editor
+            </a>
+          </>
         ) : (
           <>
             {!draft.steps.length && !draft.branches.length && (
@@ -744,6 +754,29 @@ export default function Workflows({ model }: { model: Architecture }) {
                 )}
               </div>
             </details>
+            {draft.steps.length > 0 && (
+              <Guide
+                step={4}
+                action={
+                  current && !dirty
+                    ? model.branch.name === 'main'
+                      ? 'Next · Check design'
+                      : 'Check main design'
+                    : undefined
+                }
+                href={'health/' + model.projectId + '/' + model.id}
+              >
+                {current && !dirty
+                  ? 'Your workflow is saved. Replay it or continue to the health report.'
+                  : !draft.name.trim()
+                    ? 'Enter a workflow name above to describe what this request does.'
+                    : !valid
+                      ? 'Check the labels and connections before previewing.'
+                      : preview.data
+                        ? 'Use the controls below to replay the request. Choose Save workflow to keep it.'
+                        : 'Read the interactions, then choose Preview playback. You can change the labels first.'}
+              </Guide>
+            )}
             <div className="row flex-wrap end">
               {dirty && <small>Unsaved workflow</small>}
               {current && (

@@ -3,6 +3,8 @@
 DiagramForge AI is a self-hosted architecture intelligence and evolution project.
 The API supports private projects, structured architecture graphs, versioned
 edits, analysis jobs with live progress and versioned evidence uploads.
+New to the workspace? Follow the [six-step walkthrough](docs/workspace.md#guided-workspace)
+or choose **All tools** to open the full sidebar.
 See [graph operations](docs/graph-api.md) and [a sample graph](demo-data/orders.json).
 Use the [workspace guide](docs/workspace.md) for canvas tools, keyboard shortcuts,
 version comparison, graph health, document indexing and Markdown export.
@@ -90,9 +92,9 @@ docker compose up --build -d --wait --wait-timeout 180
 ```
 
 Open [DiagramForge AI](http://127.0.0.1:5173) and choose **Walk me through it**
-to follow an order through the example diagram. **Try demo** creates a
-separate temporary login with a real project. Choose **Get started** to
-register a reusable account and [build a ride-booking workflow in five steps](docs/workspace.md#first-diagram-in-five-steps).
+to follow a request through the example diagram. **Try demo** creates a
+separate temporary login with a real project. Choose **Register** to
+register a reusable account and [build a workflow in five steps](docs/workspace.md#first-diagram-in-five-steps).
 For diagnostics, open
 [the service map](http://127.0.0.1:5173/#/platform) or
 [the gateway status route](http://127.0.0.1:8080/api/v1/gateway/status).

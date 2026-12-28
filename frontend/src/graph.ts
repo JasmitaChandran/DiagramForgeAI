@@ -206,7 +206,7 @@ export function connection(source: string, target: Component): Link {
   }
 }
 
-export const templates = ['E-commerce platform', 'Event pipeline', 'Web application']
+export const templates = ['Microservices', 'Event pipeline', 'Web application']
 export function template(index = 0) {
   const graph = blank()
   const add = (kind: Kind, name: string, tech: string, x: number, y: number) =>
@@ -218,9 +218,9 @@ export function template(index = 0) {
   if (index === 0) {
     add('CLIENT', 'Web Client', 'React', 0, 115)
     add('API_GATEWAY', 'API Gateway', 'Spring Cloud', 280, 115)
-    add('MICROSERVICE', 'Order Service', 'Spring Boot', 570, 41)
-    add('MICROSERVICE', 'Payment Service', 'Node.js', 570, 189)
-    add('DATABASE', 'Orders DB', 'PostgreSQL', 880, 0)
+    add('MICROSERVICE', 'Core Service', 'Spring Boot', 570, 41)
+    add('MICROSERVICE', 'Query Service', 'Node.js', 570, 189)
+    add('DATABASE', 'Primary DB', 'PostgreSQL', 880, 0)
     add('MESSAGE_BROKER', 'Event Bus', 'RabbitMQ', 880, 115)
     add('CACHE', 'Cache', 'Valkey', 880, 230)
     link(0, 1)

@@ -98,7 +98,7 @@ function Canvas() {
       <div className="tools">
         <Layers3 />
         <select aria-label="Example architecture" value={index} onChange={e => { choose(+e.target.value); reset() }}>
-          <option value={0}>Notification delivery</option><option value={1}>Order processing</option>
+          <option value={0}>Example 1</option><option value={1}>Example 2</option>
         </select>
         <span className="tag">{graph.nodes.length} nodes · {graph.edges.length} links</span>
         <span className="spacer" />
